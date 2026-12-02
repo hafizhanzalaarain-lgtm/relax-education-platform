@@ -1,0 +1,35 @@
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext.jsx';
+
+export default function Navbar() {
+  const { session, role, signOut } = useAuth();
+  const navigate = useNavigate();
+
+  async function handleSignOut() {
+    await signOut();
+    navigate('/');
+  }
+
+  return (
+    <header className="navbar">
+      <Link to="/" className="brand">
+        <span className="brand-mark">RI</span>
+        <span>
+          Relax International
+          <small>Online Academy</small>
+        </span>
+      </Link>
+      <nav className="nav-links">
+        <NavLink to="/courses">Courses</NavLink>
+        <NavLink to="/admission">Admission</NavLink>
+        {session && <NavLink to="/dashboard">Dashboard</NavLink>}
+        {(role === 'teacher' || role === 'admin') && <NavLink to="/teacher">Teacher</NavLink>}
+        {session ? (
+          <button className="btn btn-outline" onClick={handleSignOut}>Sign out</button>
+        ) : (
+          <Link className="btn btn-primary" to="/login">Login</Link>
+        )}
+      </nav>
+    </header>
+  );
+}

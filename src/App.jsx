@@ -1,0 +1,34 @@
+import { Routes, Route } from 'react-router-dom';
+import Navbar from './components/Navbar.jsx';
+import Protected from './components/Protected.jsx';
+import Home from './pages/Home.jsx';
+import Auth from './pages/Auth.jsx';
+import Courses from './pages/Courses.jsx';
+import CourseDetail from './pages/CourseDetail.jsx';
+import Dashboard from './pages/Dashboard.jsx';
+import Admission from './pages/Admission.jsx';
+import TestTake from './pages/TestTake.jsx';
+import LiveClass from './pages/LiveClass.jsx';
+import Teacher from './pages/Teacher.jsx';
+
+export default function App() {
+  return (
+    <>
+      <Navbar />
+      <main>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Auth />} />
+          <Route path="/courses" element={<Courses />} />
+          <Route path="/courses/:courseId" element={<CourseDetail />} />
+          <Route path="/admission" element={<Admission />} />
+          <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />
+          <Route path="/tests/:testId" element={<Protected><TestTake /></Protected>} />
+          <Route path="/live/:classId" element={<Protected><LiveClass /></Protected>} />
+          <Route path="/teacher" element={<Protected roles={['teacher', 'admin']}><Teacher /></Protected>} />
+        </Routes>
+      </main>
+      <footer className="footer">Relax International Online Academy</footer>
+    </>
+  );
+}
