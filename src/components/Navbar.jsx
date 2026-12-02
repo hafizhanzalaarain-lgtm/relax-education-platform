@@ -22,12 +22,12 @@ export default function Navbar() {
       <nav className="nav-links">
         <NavLink to="/courses">Courses</NavLink>
         <NavLink to="/admission">Admission</NavLink>
-        {session && <NavLink to="/dashboard">Dashboard</NavLink>}
-        {(role === 'teacher' || role === 'admin') && <NavLink to="/teacher">Teacher</NavLink>}
+        {session && <NavLink to="/dashboard">My Dashboard</NavLink>}
+        {(role === 'teacher' || role === 'admin') && <NavLink to="/teacher">Teacher Panel</NavLink>}
         {session ? (
-          <button className="btn btn-outline" onClick={handleSignOut}>Sign out</button>
+          <button className="btn btn-ghost btn-sm" onClick={handleSignOut}>Sign Out</button>
         ) : (
-          <Link className="btn btn-primary" to="/login">Login</Link>
+          <Link className="btn btn-primary btn-sm" to="/login">Sign In</Link>
         )}
       </nav>
     </header>
