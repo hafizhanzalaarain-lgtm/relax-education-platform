@@ -3,6 +3,7 @@ import Navbar from './components/Navbar.jsx';
 import Protected from './components/Protected.jsx';
 import Home from './pages/Home.jsx';
 import Auth from './pages/Auth.jsx';
+import TeacherLogin from './pages/TeacherLogin.jsx';
 import Courses from './pages/Courses.jsx';
 import CourseDetail from './pages/CourseDetail.jsx';
 import Dashboard from './pages/Dashboard.jsx';
@@ -19,6 +20,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Auth />} />
+          <Route path="/teacher-login" element={<TeacherLogin />} />
           <Route path="/courses" element={<Courses />} />
           <Route path="/courses/:courseId" element={<CourseDetail />} />
           <Route path="/admission" element={<Admission />} />
@@ -28,7 +30,12 @@ export default function App() {
           <Route path="/teacher" element={<Protected roles={['teacher', 'admin']}><Teacher /></Protected>} />
         </Routes>
       </main>
-      <footer className="footer">Relax International Online Academy</footer>
+      <footer className="footer">
+        <div>© 2026 Relax International Online Academy</div>
+        <span className="credit">
+          <span className="spark">✦</span> Built with Claude Haiku 5.5 by Anthropic
+        </span>
+      </footer>
     </>
   );
 }

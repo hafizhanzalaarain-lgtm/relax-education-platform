@@ -27,7 +27,10 @@ export default function Navbar() {
         {session ? (
           <button className="btn btn-ghost btn-sm" onClick={handleSignOut}>Sign Out</button>
         ) : (
-          <Link className="btn btn-primary btn-sm" to="/login">Sign In</Link>
+          <>
+            <Link className="btn btn-ghost btn-sm" to="/teacher-login">Teacher Login</Link>
+            <Link className="btn btn-primary btn-sm" to="/login">Sign In</Link>
+          </>
         )}
       </nav>
     </header>

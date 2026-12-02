@@ -30,7 +30,7 @@ export default function Admission() {
         <p>Fields marked <span style={{ color: '#e11d48' }}>*</span> are required.</p>
       </div>
 
-      <form className="card form-card" onSubmit={handleSubmit}>
+      <form className="card form form-card" onSubmit={handleSubmit}>
         <div className="form-grid">
           <label>Full name <span className="req">*</span>
             <input name="full_name" placeholder="Student full name" value={form.full_name} onChange={update} required />
