@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase.js';
+import AdmissionSettings from './AdmissionSettings.jsx';
 
 const STATUSES = ['pending', 'contacted', 'accepted', 'rejected'];
 
@@ -34,6 +35,7 @@ export default function AdmissionsSection({ isSuper }) {
 
   return (
     <div className="section-stack">
+      <AdmissionSettings />
       <div className="row-item">
         <label>Show
           <select value={filter} onChange={(e) => setFilter(e.target.value)}>
