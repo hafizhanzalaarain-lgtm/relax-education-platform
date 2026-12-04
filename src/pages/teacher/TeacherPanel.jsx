@@ -5,6 +5,7 @@ export const TEACHER_MENU = [
   { to: '', label: 'Dashboard', icon: '🏠', end: true },
   { to: 'classes', label: 'My classes', icon: '🗓️' },
   { to: 'materials', label: 'Materials', icon: '📁' },
+  { to: 'assignments', label: 'Assignments', icon: '📋' },
   { to: 'classroom', label: 'Teaching tools', icon: '🎥' },
 ];
 

@@ -683,3 +683,4 @@ body, .panel-shell, .panel-main, .admin-page { font-family: 'Inter', system-ui, 
 .chat-handle-row { display: flex; align-items: center; gap: 6px; }
 .chat-handle-row input { flex: 1; min-width: 0; }
 .chat-search { margin: 10px 12px; }
+.chip-ok{color:#16A34A;font-weight:600}
