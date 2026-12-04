@@ -20,6 +20,7 @@ import Speaking from './pages/Speaking.jsx';
 import Blog from './pages/Blog.jsx';
 import Teacher from './pages/Teacher.jsx';
 import TeacherPanel from './pages/teacher/TeacherPanel.jsx';
+import TeacherHome from './pages/teacher/TeacherHome.jsx';
 import StudentPanel from './pages/student/StudentPanel.jsx';
 import NotificationsPage from './pages/NotificationsPage.jsx';
 
@@ -54,7 +55,8 @@ export default function App() {
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<Blog />} />
           <Route path="/teacher" element={<Protected roles={['teacher', 'admin', 'super_admin']}><TeacherPanel /></Protected>}>
-            <Route index element={<Teacher />} />
+            <Route index element={<TeacherHome />} />
+            <Route path="classroom" element={<Teacher />} />
             <Route path="vocabulary" element={<Vocabulary />} />
             <Route path="messages" element={<Messages />} />
             <Route path="notifications" element={<NotificationsPage />} />

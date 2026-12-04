@@ -3,9 +3,17 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { supabase } from '../lib/supabase.js';
 import Logo from './Logo.jsx';
+import { LayoutDashboard, Video, BookOpen, Award, Layers, Mic, Mail, Bell } from './icons.js';
+
+const ICON_FOR = { '': LayoutDashboard, classroom: Video, courses: BookOpen, certificates: Award, vocabulary: Layers, speaking: Mic, messages: Mail, notifications: Bell };
 
 // One shared sidebar for every logged-in panel (Student, Teacher, Admin).
 // Each panel passes its own menu; Messages and Notifications appear in every panel with live unread counts.
+function IconFor({ to }) {
+  const I = ICON_FOR[to] || LayoutDashboard;
+  return <I size={18} aria-hidden="true" />;
+}
+
 export default function PanelShell({ title, items }) {
   const { session, signOut } = useAuth();
   const navigate = useNavigate();
@@ -52,7 +60,7 @@ export default function PanelShell({ title, items }) {
         <nav className="panel-nav">
           {all.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.to === ''} className="panel-link">
-              <span aria-hidden="true">{item.icon}</span>
+              <IconFor to={item.to} />
               <span>{item.label}</span>
               {item.badge > 0 && <span className="panel-badge">{item.badge}</span>}
             </NavLink>
