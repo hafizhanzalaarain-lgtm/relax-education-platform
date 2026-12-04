@@ -4,6 +4,7 @@ import UsersSection from './admin/UsersSection.jsx';
 import CoursesSection from './admin/CoursesSection.jsx';
 import AssessmentManager from '../components/assessments/AssessmentManager.jsx';
 import MaterialsEditor from '../components/MaterialsEditor.jsx';
+import AdmissionsSection from './admin/AdmissionsSection.jsx';
 import SettingsSection from './admin/SettingsSection.jsx';
 import PlannedSection from './admin/PlannedSection.jsx';
 
@@ -20,6 +21,10 @@ const SECTIONS = [
   {
     id: 'assessments', label: 'Assessments', icon: '📝', superOnly: false,
     render: () => <AssessmentManager />,
+  },
+  {
+    id: 'admissions', label: 'Admissions', icon: '🎓', superOnly: false,
+    render: ({ isSuper }) => <AdmissionsSection isSuper={isSuper} />,
   },
   {
     id: 'materials', label: 'Materials', icon: '📁', superOnly: false,
