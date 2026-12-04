@@ -1,32 +1,69 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
+import { useAuth } from '../context/AuthContext.jsx';
 import { uploadFile, openFile, kindFromFile } from '../lib/storage.js';
 
-// Upload and manage study materials (PDF, video, audio, documents, images) per course.
-export default function MaterialsEditor() {
+// Upload and manage study materials. Each material goes to the whole course, one batch, or one student.
+// mode="admin": every course and batch. mode="teacher": only the teacher's own batches.
+export default function MaterialsEditor({ mode = 'admin' }) {
+  const { session } = useAuth();
+  const me = session?.user?.id;
+  const [batches, setBatches] = useState([]);
   const [courses, setCourses] = useState([]);
-  const [courseId, setCourseId] = useState('');
+  const [target, setTarget] = useState('');        // "course:<id>" or "batch:<id>"
+  const [studentId, setStudentId] = useState('');  // "" = all students of the batch
+  const [batchStudents, setBatchStudents] = useState([]);
   const [items, setItems] = useState([]);
   const [title, setTitle] = useState('');
   const [file, setFile] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
 
+  const selectedBatch = useMemo(() => {
+    if (!target.startsWith('batch:')) return null;
+    return batches.find((b) => b.id === target.slice(6)) || null;
+  }, [target, batches]);
+
   useEffect(() => {
-    supabase.from('courses').select('id, title').order('title').then(({ data }) => {
-      setCourses(data ?? []);
-      if (data?.length) setCourseId(data[0].id);
-    });
-  }, []);
+    (async () => {
+      let bq = supabase.from('batches').select('id, name, course_id, teacher_id, courses(title)').order('name');
+      if (mode === 'teacher') bq = bq.eq('teacher_id', me);
+      const { data: bs, error: e1 } = await bq;
+      if (e1) return setNotice(e1.message);
+      setBatches(bs ?? []);
+      if (mode === 'admin') {
+        const { data: cs } = await supabase.from('courses').select('id, title').order('title');
+        setCourses(cs ?? []);
+      }
+      const first = bs?.[0] ? `batch:${bs[0].id}` : (mode === 'admin' ? '' : '');
+      setTarget((cur) => cur || first);
+    })();
+  }, [mode, me]);
+
+  useEffect(() => {
+    setStudentId('');
+    if (!selectedBatch) return setBatchStudents([]);
+    supabase.from('batch_enrollments').select('student_id, profiles(full_name)').eq('batch_id', selectedBatch.id)
+      .then(({ data }) => setBatchStudents(data ?? []));
+  }, [selectedBatch]);
 
   async function load() {
-    if (!courseId) return;
-    const { data, error } = await supabase.from('materials').select('*').eq('course_id', courseId).order('position');
+    if (!target) return setItems([]);
+    let q = supabase.from('materials').select('*, batches(name), profiles!materials_student_id_fkey(full_name)').order('position');
+    if (target.startsWith('batch:')) q = q.eq('batch_id', target.slice(6));
+    else q = q.eq('course_id', target.slice(7)).eq('audience', 'course');
+    const { data, error } = await q;
     if (error) return setNotice(error.message);
     setItems(data ?? []);
   }
 
-  useEffect(() => { load(); }, [courseId]);
+  useEffect(() => { load(); }, [target]);
+
+  function audienceLabel(m) {
+    if (m.audience === 'course') return 'Whole course';
+    if (m.audience === 'batch') return `Batch ${m.batches?.name || ''}`;
+    return `Student ${m.profiles?.full_name || ''}`;
+  }
 
   async function upload(e) {
     e.preventDefault();
@@ -34,16 +71,24 @@ export default function MaterialsEditor() {
     setBusy(true);
     setNotice('Uploading...');
     try {
-      const path = await uploadFile('materials', courseId, file);
       const { data: auth } = await supabase.auth.getUser();
-      const { error } = await supabase.from('materials').insert({
-        course_id: courseId,
-        title: title || file.name,
-        kind: kindFromFile(file),
-        file_url: path,
-        position: items.length + 1,
-        created_by: auth.user.id,
-      });
+      const row = { title: title || file.name, kind: kindFromFile(file), position: items.length + 1, created_by: auth.user.id };
+      let courseId;
+      if (target.startsWith('batch:')) {
+        if (!selectedBatch) throw new Error('Choose a batch.');
+        courseId = selectedBatch.course_id;
+        row.course_id = courseId;
+        row.batch_id = selectedBatch.id;
+        row.audience = studentId ? 'student' : 'batch';
+        row.student_id = studentId || null;
+      } else {
+        courseId = target.slice(7);
+        if (!courseId) throw new Error('Choose a course or batch.');
+        row.course_id = courseId;
+        row.audience = 'course';
+      }
+      row.file_url = await uploadFile('materials', courseId, file);
+      const { error } = await supabase.from('materials').insert(row);
       if (error) throw error;
       setTitle('');
       setFile(null);
@@ -74,15 +119,31 @@ export default function MaterialsEditor() {
     }
   }
 
+  const noTargets = batches.length === 0 && courses.length === 0;
+
   return (
     <div className="section-stack">
       <div className="card form-card">
         <div className="form">
-          <label>Course
-            <select value={courseId} onChange={(e) => setCourseId(e.target.value)}>
-              {courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
+          <label>Send to
+            <select value={target} onChange={(e) => setTarget(e.target.value)} disabled={noTargets}>
+              {noTargets && <option value="">No batches yet</option>}
+              {mode === 'admin' && courses.length > 0 && <optgroup label="Whole course">
+                {courses.map((c) => <option key={c.id} value={`course:${c.id}`}>All students of {c.title}</option>)}
+              </optgroup>}
+              <optgroup label="Batches">
+                {batches.map((b) => <option key={b.id} value={`batch:${b.id}`}>{b.courses?.title} · {b.name}</option>)}
+              </optgroup>
             </select>
           </label>
+          {selectedBatch && (
+            <label>Student
+              <select value={studentId} onChange={(e) => setStudentId(e.target.value)}>
+                <option value="">Everyone in this batch</option>
+                {batchStudents.map((s) => <option key={s.student_id} value={s.student_id}>{s.profiles?.full_name || 'Student'}</option>)}
+              </select>
+            </label>
+          )}
         </div>
       </div>
 
@@ -95,7 +156,7 @@ export default function MaterialsEditor() {
               onChange={(e) => setFile(e.target.files[0] ?? null)} required />
           </label>
           <p className="muted small">Up to 100 MB. PDF, video, audio, Word, PowerPoint and images.</p>
-          <div className="form-actions"><button className="btn btn-primary" disabled={busy || !courseId}>{busy ? 'Uploading...' : 'Upload'}</button></div>
+          <div className="form-actions"><button className="btn btn-primary" disabled={busy || !target}>{busy ? 'Uploading...' : 'Upload'}</button></div>
         </form>
 
         <div className="card form-card">
@@ -103,7 +164,7 @@ export default function MaterialsEditor() {
           <ul className="list">
             {items.map((m) => (
               <li key={m.id} className="row-item">
-                <span>{m.title} <span className="muted small">· {m.kind}</span></span>
+                <span>{m.title} <span className="muted small">· {m.kind} · {audienceLabel(m)}</span></span>
                 <span style={{ display: 'flex', gap: 6 }}>
                   <button className="btn btn-ghost btn-sm" onClick={() => open(m)}>Open</button>
                   <button className="btn btn-ghost btn-sm" onClick={() => remove(m)}>Delete</button>

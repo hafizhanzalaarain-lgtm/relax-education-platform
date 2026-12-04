@@ -5,6 +5,7 @@ export const STUDENT_MENU = [
   { to: '', label: 'Dashboard', icon: '🏠', end: true },
   { to: 'courses', label: 'My courses', icon: '📚' },
   { to: 'classes', label: 'Live classes', icon: '🎥' },
+  { to: 'materials', label: 'Materials', icon: '📁' },
   { to: 'tests', label: 'Tests and results', icon: '📝' },
   { to: 'certificates', label: 'Certificates', icon: '🏅' },
 ];
