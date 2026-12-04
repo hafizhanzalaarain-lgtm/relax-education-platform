@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { BookOpen, Video, Award, Bell, Clock } from '../../components/icons.js';
+import StudentBadges from './StudentBadges.jsx';
 
 // Student home: this student's enrolled courses, upcoming classes, certificates and notifications. Real data only.
 export default function StudentHome() {
@@ -69,7 +70,7 @@ export default function StudentHome() {
       <div className="ad-row ad-row-3">
         <section className="card2 ad-span-2">
           <div className="card2-head"><h3>My courses</h3></div>
-          {d.courses.length === 0 && <p className="muted">You are not enrolled in any course yet. <Link to="/courses">Browse courses</Link>.</p>}
+          {d.courses.length === 0 && <p className="muted">You are not enrolled in any course yet. <Link to="/student/courses">Browse courses</Link>.</p>}
           <ul className="ad-list">
             {d.courses.map((c) => (
               <li key={c.id} className="ad-class">
@@ -114,6 +115,9 @@ export default function StudentHome() {
             ))}
           </ul>
         </section>
+      </div>
+      <div className="ad-row ad-row-2">
+        <StudentBadges />
       </div>
     </div>
   );

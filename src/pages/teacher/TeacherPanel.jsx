@@ -5,7 +5,6 @@ export const TEACHER_MENU = [
   { to: '', label: 'Dashboard', icon: '🏠', end: true },
   { to: 'classes', label: 'My classes', icon: '🗓️' },
   { to: 'classroom', label: 'Teaching tools', icon: '🎥' },
-  { to: 'vocabulary', label: 'Vocabulary', icon: '🔤' },
 ];
 
 export default function TeacherPanel() {

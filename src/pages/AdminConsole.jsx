@@ -6,12 +6,13 @@ import StudentsSection from './admin/StudentsSection.jsx';
 import AdminHome from './admin/AdminHome.jsx';
 import AdminTopbar from '../components/AdminTopbar.jsx';
 import Logo from '../components/Logo.jsx';
-import { LayoutDashboard, Users, BookOpen, Video, ClipboardList, Award, FileText, Bell, BarChart3, Settings, CreditCard, Shield, Newspaper, Folder, Radio, GraduationCap, ChevronDown } from '../components/icons.js';
+import { LayoutDashboard, Users, BookOpen, Video, ClipboardList, Award, FileText, Bell, BarChart3, Settings, CreditCard, Shield, Newspaper, Folder, Radio, GraduationCap, ChevronDown, Mail, Inbox, Medal, ImageIcon } from '../components/icons.js';
 
 const ICONS = {
   dashboard: LayoutDashboard, users: Users, courses: BookOpen, classes: Video, assessments: ClipboardList,
   certificates: Award, cms: FileText, notifications: Bell, analytics: BarChart3, settings: Settings,
-  admissions: GraduationCap, blog: Newspaper, materials: Folder, meetings: Radio, payments: CreditCard, security: Shield,
+  admissions: GraduationCap, materials: Folder, meetings: Radio, payments: CreditCard, security: Shield,
+  messages: Mail, pages: FileText, gallery: ImageIcon, enquiries: Inbox, badges: Medal,
 };
 import CoursesSection from './admin/CoursesSection.jsx';
 import AssessmentManager from '../components/assessments/AssessmentManager.jsx';
@@ -21,7 +22,10 @@ import CertificatesSection from './admin/CertificatesSection.jsx';
 import AnalyticsSection from './admin/AnalyticsSection.jsx';
 import CmsSection from './admin/CmsSection.jsx';
 import ClassesSection from './admin/ClassesSection.jsx';
-import BlogSection from './admin/BlogSection.jsx';
+import PageBlocksSection from './admin/PageBlocksSection.jsx';
+import GallerySection from './admin/GallerySection.jsx';
+import BadgesSection from './admin/BadgesSection.jsx';
+import EnquiriesSection from './admin/EnquiriesSection.jsx';
 import AuditSection from './admin/AuditSection.jsx';
 import SettingsSection from './admin/SettingsSection.jsx';
 import MeetingServersSection from './admin/MeetingServersSection.jsx';
@@ -45,10 +49,6 @@ const SECTIONS = [
   {
     id: 'admissions', label: 'Admissions', icon: '🎓', superOnly: false,
     render: ({ isSuper }) => <AdmissionsSection isSuper={isSuper} />,
-  },
-  {
-    id: 'blog', label: 'Blog', icon: '📰', superOnly: false,
-    render: () => <BlogSection />,
   },
   {
     id: 'materials', label: 'Materials', icon: '📁', superOnly: false,
@@ -83,6 +83,10 @@ const SECTIONS = [
     render: () => <AuditSection />,
   },
   { id: 'messages', label: 'Messages', icon: '💬', superOnly: false, render: () => <Messages /> },
+  { id: 'pages', label: 'Website Pages', icon: '🧩', superOnly: false, render: () => <PageBlocksSection /> },
+  { id: 'gallery', label: 'Gallery', icon: '🖼️', superOnly: false, render: () => <GallerySection /> },
+  { id: 'enquiries', label: 'Enquiries', icon: '✉️', superOnly: false, render: () => <EnquiriesSection /> },
+  { id: 'badges', label: 'Badges', icon: '🏅', superOnly: false, render: () => <BadgesSection /> },
   { id: 'settings', label: 'Teacher Panel, Modules & Branding', icon: '⚙️', superOnly: true, render: () => <SettingsSection /> },
 ];
 
@@ -90,7 +94,7 @@ export default function AdminConsole() {
   const { role } = useAuth();
   const isSuper = role === 'super_admin';
   // Order matches the approved design; extra modules follow under "More".
-  const ORDER = ['dashboard', 'users', 'courses', 'classes', 'assessments', 'certificates', 'cms', 'notifications', 'messages', 'analytics', 'settings', 'admissions', 'blog', 'materials', 'meetings', 'payments', 'security'];
+  const ORDER = ['dashboard', 'users', 'courses', 'classes', 'assessments', 'certificates', 'cms', 'notifications', 'messages', 'pages', 'gallery', 'enquiries', 'badges', 'analytics', 'settings', 'admissions', 'materials', 'meetings', 'payments', 'security'];
   const visible = SECTIONS
     .filter((s) => !s.superOnly || isSuper)
     .sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));

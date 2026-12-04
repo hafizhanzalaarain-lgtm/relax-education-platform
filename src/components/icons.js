@@ -5,3 +5,4 @@ export {
   Plus, Eye, Pencil, Trash2, Clock, CreditCard, Shield, Megaphone, Folder, Newspaper,
   Radio, GraduationCap, X, Mail, Layers, Mic,
 } from 'lucide-react';
+export { Image as ImageIcon, Inbox, Medal } from 'lucide-react';

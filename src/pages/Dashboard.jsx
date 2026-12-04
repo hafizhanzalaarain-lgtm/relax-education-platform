@@ -53,7 +53,7 @@ export default function Dashboard() {
                 </li>
               );
             })}
-            {!attempts.length && <li>No quiz attempts yet. <Link to="/courses">Browse courses</Link></li>}
+            {!attempts.length && <li>No quiz attempts yet. <Link to="/student/courses">Browse courses</Link></li>}
           </ul>
         </div>
 

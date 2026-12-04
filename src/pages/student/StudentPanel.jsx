@@ -7,8 +7,6 @@ export const STUDENT_MENU = [
   { to: 'classes', label: 'Live classes', icon: '🎥' },
   { to: 'tests', label: 'Tests and results', icon: '📝' },
   { to: 'certificates', label: 'Certificates', icon: '🏅' },
-  { to: 'vocabulary', label: 'Vocabulary', icon: '🔤' },
-  { to: 'speaking', label: 'Speaking practice', icon: '🎤' },
 ];
 
 export default function StudentPanel() {

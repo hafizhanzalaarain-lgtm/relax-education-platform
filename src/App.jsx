@@ -2,6 +2,9 @@ import { Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
 import Protected from './components/Protected.jsx';
 import Home from './pages/Home.jsx';
+import About from './pages/About.jsx';
+import Contact from './pages/Contact.jsx';
+import Gallery from './pages/Gallery.jsx';
 import Auth from './pages/Auth.jsx';
 import TeacherLogin from './pages/TeacherLogin.jsx';
 import Setup from './pages/Setup.jsx';
@@ -15,9 +18,6 @@ import LiveClass from './pages/LiveClass.jsx';
 import Verify from './pages/Verify.jsx';
 import Certificate from './pages/Certificate.jsx';
 import Messages, { MessagesRedirect } from './pages/Messages.jsx';
-import Vocabulary from './pages/Vocabulary.jsx';
-import Speaking from './pages/Speaking.jsx';
-import Blog from './pages/Blog.jsx';
 import Teacher from './pages/Teacher.jsx';
 import TeacherPanel from './pages/teacher/TeacherPanel.jsx';
 import TeacherHome from './pages/teacher/TeacherHome.jsx';
@@ -46,24 +46,21 @@ export default function App() {
           <Route path="/teacher-login" element={<TeacherLogin />} />
           <Route path="/setup" element={<Setup />} />
           <Route path="/admin" element={<Protected roles={['super_admin', 'admin']}><AdminConsole /></Protected>} />
-          <Route path="/courses" element={<Courses />} />
-          <Route path="/courses/:courseId" element={<CourseDetail />} />
+          <Route path="/courses/:courseId" element={<Protected><CourseDetail /></Protected>} />
           <Route path="/admission" element={<Admission />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/gallery" element={<Gallery />} />
           <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />
           <Route path="/tests/:testId" element={<Protected><TestTake /></Protected>} />
           <Route path="/live/:classId" element={<Protected><LiveClass /></Protected>} />
           <Route path="/verify/:serial" element={<Verify />} />
           <Route path="/certificate/:serial" element={<Certificate />} />
           <Route path="/messages" element={<Protected><MessagesRedirect /></Protected>} />
-          <Route path="/vocabulary" element={<Protected><Vocabulary /></Protected>} />
-          <Route path="/speaking" element={<Protected><Speaking /></Protected>} />
-          <Route path="/blog" element={<Blog />} />
-          <Route path="/blog/:slug" element={<Blog />} />
           <Route path="/teacher" element={<Protected roles={['teacher', 'admin', 'super_admin']}><TeacherPanel /></Protected>}>
             <Route index element={<TeacherHome />} />
             <Route path="classroom" element={<Teacher />} />
             <Route path="classes" element={<TeacherClasses />} />
-            <Route path="vocabulary" element={<Vocabulary />} />
             <Route path="messages" element={<Messages />} />
             <Route path="notifications" element={<NotificationsPage />} />
           </Route>
@@ -73,8 +70,6 @@ export default function App() {
             <Route path="certificates" element={<StudentCertificates />} />
             <Route path="classes" element={<StudentClasses />} />
             <Route path="tests" element={<StudentTests />} />
-            <Route path="vocabulary" element={<Vocabulary />} />
-            <Route path="speaking" element={<Speaking />} />
             <Route path="messages" element={<Messages />} />
             <Route path="notifications" element={<NotificationsPage />} />
           </Route>
