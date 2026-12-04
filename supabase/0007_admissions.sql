@@ -1,20 +1,33 @@
 -- Online admission applications from the public form.
 -- Anyone (including visitors who are not logged in) can submit one as 'pending'.
 -- Only staff can read, review or change them.
+-- Safe to run more than once: existing policies on this table are removed first.
 
 create table if not exists admissions (
   id uuid primary key default gen_random_uuid(),
-  full_name text not null check (char_length(full_name) between 2 and 120),
-  guardian_name text not null check (char_length(guardian_name) between 2 and 120),
-  date_of_birth date not null,
-  phone text not null check (char_length(phone) between 7 and 30),
-  email text check (email is null or char_length(email) <= 200),
+  full_name text not null,
+  guardian_name text,
+  date_of_birth date,
+  phone text,
+  email text,
   course text,
   class_level text,
-  status text not null default 'pending' check (status in ('pending', 'contacted', 'accepted', 'rejected')),
+  status text not null default 'pending',
   notes text,
   created_at timestamptz default now()
 );
+
+-- Bring an older admissions table (from schema.sql) up to this shape.
+alter table admissions add column if not exists notes text;
+alter table admissions alter column status set not null;
+
+do $$
+declare p record;
+begin
+  for p in select policyname from pg_policies where schemaname = 'public' and tablename = 'admissions' loop
+    execute format('drop policy %I on public.admissions', p.policyname);
+  end loop;
+end $$;
 
 alter table admissions enable row level security;
 
