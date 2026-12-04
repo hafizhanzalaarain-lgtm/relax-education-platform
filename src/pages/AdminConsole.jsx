@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import UsersSection from './admin/UsersSection.jsx';
 import CoursesSection from './admin/CoursesSection.jsx';
+import AssessmentManager from '../components/assessments/AssessmentManager.jsx';
 import SettingsSection from './admin/SettingsSection.jsx';
 import PlannedSection from './admin/PlannedSection.jsx';
 
@@ -17,9 +18,7 @@ const SECTIONS = [
   },
   {
     id: 'assessments', label: 'Assessments', icon: '📝', superOnly: false,
-    render: () => <PlannedSection title="Assignments and quizzes" phase="Phase 1 (in progress)"
-      description="Create and grade assignments, quizzes and tests with question banks and timers."
-      needs={['Teacher and admin editors for questions', 'Grading screen for manual marks', 'Student attempt UI']} />,
+    render: () => <AssessmentManager />,
   },
   {
     id: 'certificates', label: 'Certificates', icon: '🏅', superOnly: false,

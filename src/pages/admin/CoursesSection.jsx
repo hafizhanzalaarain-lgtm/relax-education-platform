@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 
 const blank = { title: '', description: '', level: '', price: 0, teacher_id: '', is_published: false };
 
 // Courses: create, edit, publish or unpublish, delete.
 export default function CoursesSection() {
+  const { role, session } = useAuth();
   const [courses, setCourses] = useState([]);
   const [teachers, setTeachers] = useState([]);
   const [form, setForm] = useState(blank);
@@ -41,7 +43,8 @@ export default function CoursesSection() {
     const payload = {
       ...form,
       price: Number(form.price) || 0,
-      teacher_id: form.teacher_id || null,
+      // A teacher always owns the courses they create
+      teacher_id: role === 'teacher' ? session.user.id : (form.teacher_id || null),
     };
     let error;
     if (editingId) {
