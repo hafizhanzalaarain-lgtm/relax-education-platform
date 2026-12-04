@@ -684,3 +684,5 @@ body, .panel-shell, .panel-main, .admin-page { font-family: 'Inter', system-ui, 
 .chat-handle-row input { flex: 1; min-width: 0; }
 .chat-search { margin: 10px 12px; }
 .chip-ok{color:#16A34A;font-weight:600}
+.progress-bar { height: 10px; background: #E9E6FB; border-radius: 999px; overflow: hidden; }
+.progress-bar > div { height: 100%; background: linear-gradient(90deg, #7C3AED, #0875D1); border-radius: 999px; transition: width .4s ease; }

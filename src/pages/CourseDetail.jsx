@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { uploadFile, openFile } from '../lib/storage.js';
 import PaymentForm from '../components/PaymentForm.jsx';
+import LessonsList from '../components/LessonsList.jsx';
 
 export default function CourseDetail() {
   const { courseId } = useParams();
@@ -90,6 +91,7 @@ export default function CourseDetail() {
         </div>
       )}
 
+      {enrolled && userId && <LessonsList courseId={courseId} userId={userId} />}
       {enrolled && (
         <>
           <div className="card form-card">

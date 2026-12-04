@@ -8,6 +8,7 @@ export const TEACHER_MENU = [
   { to: 'assignments', label: 'Assignments', icon: '📋' },
   { to: 'tests', label: 'Tests and grading', icon: '📝' },
   { to: 'progress', label: 'Attendance and progress', icon: '📈' },
+  { to: 'lessons', label: 'Lessons', icon: '📖' },
   { to: 'classroom', label: 'Teaching tools', icon: '🎥' },
 ];
 
