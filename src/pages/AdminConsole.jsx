@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import UsersSection from './admin/UsersSection.jsx';
 import AdminHome from './admin/AdminHome.jsx';
+import AdminTopbar from '../components/AdminTopbar.jsx';
+import Logo from '../components/Logo.jsx';
 import CoursesSection from './admin/CoursesSection.jsx';
 import AssessmentManager from '../components/assessments/AssessmentManager.jsx';
 import MaterialsEditor from '../components/MaterialsEditor.jsx';
@@ -20,14 +22,14 @@ import NotificationsSection from './admin/NotificationsSection.jsx';
 // Each control lives in its own section. superOnly sections are hidden from Admins.
 const SECTIONS = [
   { id: 'dashboard', label: 'Dashboard', icon: '🏠', superOnly: false, render: ({ go }) => <AdminHome onNavigate={go} /> },
-  { id: 'users', label: 'Users & Roles', icon: '👥', superOnly: false, render: (p) => <UsersSection isSuper={p.isSuper} /> },
+  { id: 'users', label: 'Users', icon: '👥', superOnly: false, render: (p) => <UsersSection isSuper={p.isSuper} /> },
   { id: 'courses', label: 'Courses', icon: '📚', superOnly: false, render: () => <CoursesSection /> },
   {
-    id: 'classes', label: 'Live Classes', icon: '🎥', superOnly: false,
+    id: 'classes', label: 'Classes', icon: '🎥', superOnly: false,
     render: () => <ClassesSection />,
   },
   {
-    id: 'assessments', label: 'Assessments', icon: '📝', superOnly: false,
+    id: 'assessments', label: 'Quizzes & Tests', icon: '📝', superOnly: false,
     render: () => <AssessmentManager />,
   },
   {
@@ -47,7 +49,7 @@ const SECTIONS = [
     render: () => <CertificatesSection />,
   },
   {
-    id: 'cms', label: 'Website CMS', icon: '🧩', superOnly: true,
+    id: 'cms', label: 'Content Pages', icon: '🧩', superOnly: true,
     render: () => <CmsSection />,
   },
   {
@@ -55,7 +57,7 @@ const SECTIONS = [
     render: () => <MeetingServersSection />,
   },
   {
-    id: 'payments', label: 'Payments & Coupons', icon: '💳', superOnly: false,
+    id: 'payments', label: 'Fees & Payments', icon: '💳', superOnly: false,
     render: () => <PaymentsSection />,
   },
   {
@@ -63,7 +65,7 @@ const SECTIONS = [
     render: () => <NotificationsSection />,
   },
   {
-    id: 'analytics', label: 'Analytics & Reports', icon: '📊', superOnly: false,
+    id: 'analytics', label: 'Reports & Analytics', icon: '📊', superOnly: false,
     render: () => <AnalyticsSection />,
   },
   {
@@ -81,15 +83,16 @@ export default function AdminConsole() {
   const active = visible.find((s) => s.id === activeId) ?? visible[0];
 
   return (
-    <section className="container section">
-      <div className="section-head">
-        <span className="pill">{isSuper ? 'Super Admin' : 'Admin'} console</span>
-        <h2>Control center</h2>
-        <p>Each area below is controlled separately. Items marked "Coming" are not built yet.</p>
-      </div>
-
+    <section className="admin-page">
       <div className="admin-shell">
-        <nav className="admin-nav" aria-label="Admin sections">
+        <aside className="admin-nav" aria-label="Admin sections">
+          <div className="admin-brand">
+            <Logo size={40} />
+            <div>
+              <div className="admin-brand-name">Let's English</div>
+              <div className="admin-brand-sub">{isSuper ? 'Super Admin panel' : 'Admin panel'}</div>
+            </div>
+          </div>
           {visible.map((s) => (
             <button
               key={s.id}
@@ -99,11 +102,14 @@ export default function AdminConsole() {
               <span aria-hidden="true">{s.icon}</span> {s.label}
             </button>
           ))}
-        </nav>
+        </aside>
 
-        <div className="admin-body">
-          <h3 className="section-title">{active.icon} {active.label}</h3>
-          {active.render({ isSuper, go: setActiveId })}
+        <div className="admin-main">
+          <AdminTopbar onOpenSection={setActiveId} />
+          <div className="admin-body">
+            <h3 className="section-title">{active.label}</h3>
+            {active.render({ isSuper, go: setActiveId })}
+          </div>
         </div>
       </div>
     </section>
