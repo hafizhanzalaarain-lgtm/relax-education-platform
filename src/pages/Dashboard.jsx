@@ -9,8 +9,12 @@ export default function Dashboard() {
   const [attempts, setAttempts] = useState([]);
   const [subs, setSubs] = useState([]);
   const [enrolled, setEnrolled] = useState(0);
+  const [certs, setCerts] = useState([]);
 
   useEffect(() => {
+    supabase.from('certificates').select('serial, issued_at, courses(title)')
+      .eq('student_id', userId).order('issued_at', { ascending: false })
+      .then(({ data }) => setCerts(data ?? []));
     supabase.from('quiz_attempts').select('id, auto_score, manual_score, status, submitted_at, quizzes(title, pass_marks)')
       .eq('student_id', userId).order('submitted_at', { ascending: false })
       .then(({ data }) => setAttempts(data ?? []));
@@ -67,6 +71,21 @@ export default function Dashboard() {
             {!subs.length && <li>No submissions yet.</li>}
           </ul>
         </div>
+      </div>
+
+      <div className="card form-card" style={{ marginTop: 16 }}>
+        <h3>My certificates</h3>
+        <ul className="list">
+          {certs.map((c) => (
+            <li key={c.serial}>
+              {c.courses?.title || 'Course'} · <code>{c.serial}</code>
+              <div className="muted small">
+                Issued {new Date(c.issued_at).toLocaleDateString()} · <a href={`/verify/${c.serial}`} target="_blank" rel="noreferrer">Verify</a>
+              </div>
+            </li>
+          ))}
+          {!certs.length && <li>No certificates yet. They are issued after you complete a course.</li>}
+        </ul>
       </div>
     </section>
   );

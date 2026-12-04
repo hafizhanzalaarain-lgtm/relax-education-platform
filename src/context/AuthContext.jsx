@@ -13,7 +13,12 @@ export function AuthProvider({ children }) {
       setProfile(null);
       return;
     }
-    const { data } = await supabase.from('profiles').select('*').eq('id', userId).single();
+    let { data } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle();
+    if (!data) {
+      // Safety net: create the missing profile row, then read it again.
+      await supabase.rpc('ensure_my_profile');
+      ({ data } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle());
+    }
     setProfile(data ?? null);
   }
 
