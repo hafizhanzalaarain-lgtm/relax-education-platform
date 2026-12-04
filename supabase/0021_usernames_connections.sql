@@ -150,7 +150,8 @@ $$;
 grant execute on function can_message(uuid, uuid) to authenticated;
 
 -- My contacts: name, @username and role only. No phone numbers or emails.
-create or replace function messageable_contacts()
+drop function if exists messageable_contacts();
+create function messageable_contacts()
 returns table (id uuid, full_name text, username text, role text)
 language sql security definer stable set search_path = public as $$
   select p.id, p.full_name, p.username, p.role
