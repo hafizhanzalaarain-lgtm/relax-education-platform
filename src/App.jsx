@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
 import Protected from './components/Protected.jsx';
 import Home from './pages/Home.jsx';
@@ -23,11 +23,17 @@ import TeacherPanel from './pages/teacher/TeacherPanel.jsx';
 import StudentPanel from './pages/student/StudentPanel.jsx';
 import NotificationsPage from './pages/NotificationsPage.jsx';
 
+// Admin, Teacher and Student panels have their own sidebar, so the public site navbar and footer are hidden there.
+const PANEL_PATH = /^\/(admin|teacher|student)(\/|$)/;
+
 export default function App() {
+  const { pathname } = useLocation();
+  const inPanel = PANEL_PATH.test(pathname);
+
   return (
     <>
-      <Navbar />
-      <main>
+      {!inPanel && <Navbar />}
+      <main className={inPanel ? 'panel-main' : undefined}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Auth />} />
@@ -64,12 +70,14 @@ export default function App() {
           </Route>
         </Routes>
       </main>
-      <footer className="footer">
-        <div>© 2026 Relax International Online Academy</div>
-        <span className="credit">
-          <span className="spark">✦</span> Built with Claude Haiku 5.5 by Anthropic
-        </span>
-      </footer>
+      {!inPanel && (
+        <footer className="footer">
+          <div>© 2026 Relax International Online Academy</div>
+          <span className="credit">
+            <span className="spark">✦</span> Built with Claude Haiku 5.5 by Anthropic
+          </span>
+        </footer>
+      )}
     </>
   );
 }
