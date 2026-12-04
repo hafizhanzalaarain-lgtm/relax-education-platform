@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { supabase } from '../lib/supabase.js';
+import Logo from './Logo.jsx';
 
 // One shared sidebar for every logged-in panel (Student, Teacher, Admin).
 // Each panel passes its own menu; Messages and Notifications appear in every panel with live unread counts.
@@ -41,7 +42,13 @@ export default function PanelShell({ title, items }) {
   return (
     <div className="panel-shell">
       <aside className="panel-sidebar" aria-label={`${title} navigation`}>
-        <div className="panel-title">{title}</div>
+        <div className="panel-brand">
+          <Logo size={38} />
+          <div>
+            <div className="panel-brand-name">Let's English</div>
+            <div className="panel-brand-sub">{title}</div>
+          </div>
+        </div>
         <nav className="panel-nav">
           {all.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.to === ''} className="panel-link">

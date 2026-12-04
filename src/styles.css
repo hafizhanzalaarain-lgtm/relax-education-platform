@@ -292,3 +292,36 @@ body::before {
 
 /* Panel pages: no public padding, the panel sidebar owns the layout */
 .panel-main { padding: 0; min-height: 100vh; }
+
+/* ===== Panel theme (matches the approved dashboard references) ===== */
+:root { --panel-navy: #0E2A47; --panel-blue: #2F6BFF; --panel-bg: #F3F5FA; --panel-card: #FFFFFF; --panel-line: #E6EAF2; }
+.panel-main { background: var(--panel-bg); }
+.panel-shell { background: var(--panel-bg); }
+.panel-sidebar { background: linear-gradient(180deg, #0E2A47 0%, #0A2038 100%); color: #E8EEF8; width: 250px; flex: 0 0 250px; }
+.panel-brand { display: flex; align-items: center; gap: 12px; padding: 6px 8px 18px; border-bottom: 1px solid rgba(255,255,255,.08); margin-bottom: 6px; }
+.panel-brand-name { font-weight: 800; font-size: 17px; color: #fff; }
+.panel-brand-sub { font-size: 12px; color: #9FB3CF; text-transform: uppercase; letter-spacing: .08em; }
+.panel-title { display: none; }
+.panel-link { color: #C9D6EA; border-radius: 12px; }
+.panel-link:hover { background: rgba(255,255,255,.07); color: #fff; }
+.panel-link.active { background: var(--panel-blue); color: #fff; box-shadow: 0 6px 16px rgba(47,107,255,.35); }
+.panel-badge { background: #F5A524; }
+.panel-body { padding: 28px 32px; }
+.panel-body h2, .panel-body h3 { color: #0E2A47; }
+.panel-body .card { background: var(--panel-card); border: 1px solid var(--panel-line); border-radius: 16px; box-shadow: 0 1px 2px rgba(14,42,71,.04), 0 8px 24px rgba(14,42,71,.04); }
+.panel-body .btn-primary { background: var(--panel-blue); border-color: var(--panel-blue); border-radius: 10px; }
+.panel-body .btn-ghost { border-radius: 10px; }
+.panel-body input, .panel-body select, .panel-body textarea { border-radius: 10px; border: 1px solid #D5DDEA; background: #fff; }
+.panel-body .table th { color: #5B6B82; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+.panel-body .table td, .panel-body .table th { border-bottom: 1px solid var(--panel-line); padding: 12px 10px; }
+.panel-body .pill { border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700; }
+.panel-body .pill.ok { background: #DDF6E8; color: #137A44; }
+.panel-body .pill.warn { background: #FFF1D6; color: #9A5B00; }
+
+/* Admin console uses the same navy sidebar */
+.admin-shell { background: transparent; }
+.admin-nav { background: linear-gradient(180deg, #0E2A47 0%, #0A2038 100%); border-radius: 18px; padding: 14px; }
+.admin-nav-item { color: #C9D6EA; border-radius: 12px; }
+.admin-nav-item:hover { background: rgba(255,255,255,.07); color: #fff; }
+.admin-nav-item.active { background: var(--panel-blue); color: #fff; }
+.admin-body { background: var(--panel-card); border: 1px solid var(--panel-line); border-radius: 18px; padding: 24px; box-shadow: 0 8px 24px rgba(14,42,71,.04); }

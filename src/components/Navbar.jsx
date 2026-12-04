@@ -1,5 +1,6 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import Logo from './Logo.jsx';
 
 export default function Navbar() {
   const { session, role, signOut } = useAuth();
@@ -13,10 +14,10 @@ export default function Navbar() {
   return (
     <header className="navbar">
       <Link to="/" className="brand">
-        <span className="brand-mark">RI</span>
+        <Logo size={40} />
         <span>
-          Relax International
-          <small>Online Academy</small>
+          Let's English LMS
+          <small>Relax International Online Academy</small>
         </span>
       </Link>
       <nav className="nav-links">
