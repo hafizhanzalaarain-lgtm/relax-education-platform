@@ -25,6 +25,8 @@ export default function Navbar() {
         {session && <NavLink to="/dashboard">My Dashboard</NavLink>}
         {session && <NavLink to="/messages">Messages</NavLink>}
         {session && <NavLink to="/vocabulary">Vocabulary</NavLink>}
+        {session && <NavLink to="/speaking">Speaking</NavLink>}
+        <NavLink to="/blog">Blog</NavLink>
         {(role === 'super_admin' || role === 'admin') && <NavLink to="/admin">Admin Panel</NavLink>}
         {(role === 'teacher' || role === 'admin') && <NavLink to="/teacher">Teacher Panel</NavLink>}
         {session ? (

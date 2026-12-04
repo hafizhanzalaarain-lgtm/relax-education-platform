@@ -16,6 +16,8 @@ import Verify from './pages/Verify.jsx';
 import Certificate from './pages/Certificate.jsx';
 import Messages from './pages/Messages.jsx';
 import Vocabulary from './pages/Vocabulary.jsx';
+import Speaking from './pages/Speaking.jsx';
+import Blog from './pages/Blog.jsx';
 import Teacher from './pages/Teacher.jsx';
 
 export default function App() {
@@ -39,6 +41,9 @@ export default function App() {
           <Route path="/certificate/:serial" element={<Certificate />} />
           <Route path="/messages" element={<Protected><Messages /></Protected>} />
           <Route path="/vocabulary" element={<Protected><Vocabulary /></Protected>} />
+          <Route path="/speaking" element={<Protected><Speaking /></Protected>} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/blog/:slug" element={<Blog />} />
           <Route path="/teacher" element={<Protected roles={['teacher', 'admin']}><Teacher /></Protected>} />
         </Routes>
       </main>

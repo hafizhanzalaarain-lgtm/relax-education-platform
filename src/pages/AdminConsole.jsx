@@ -9,6 +9,7 @@ import CertificatesSection from './admin/CertificatesSection.jsx';
 import AnalyticsSection from './admin/AnalyticsSection.jsx';
 import CmsSection from './admin/CmsSection.jsx';
 import ClassesSection from './admin/ClassesSection.jsx';
+import BlogSection from './admin/BlogSection.jsx';
 import AuditSection from './admin/AuditSection.jsx';
 import SettingsSection from './admin/SettingsSection.jsx';
 import PlannedSection from './admin/PlannedSection.jsx';
@@ -28,6 +29,10 @@ const SECTIONS = [
   {
     id: 'admissions', label: 'Admissions', icon: '🎓', superOnly: false,
     render: ({ isSuper }) => <AdmissionsSection isSuper={isSuper} />,
+  },
+  {
+    id: 'blog', label: 'Blog', icon: '📰', superOnly: false,
+    render: () => <BlogSection />,
   },
   {
     id: 'materials', label: 'Materials', icon: '📁', superOnly: false,
