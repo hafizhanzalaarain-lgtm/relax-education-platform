@@ -19,6 +19,9 @@ import Vocabulary from './pages/Vocabulary.jsx';
 import Speaking from './pages/Speaking.jsx';
 import Blog from './pages/Blog.jsx';
 import Teacher from './pages/Teacher.jsx';
+import TeacherPanel from './pages/teacher/TeacherPanel.jsx';
+import StudentPanel from './pages/student/StudentPanel.jsx';
+import NotificationsPage from './pages/NotificationsPage.jsx';
 
 export default function App() {
   return (
@@ -44,7 +47,21 @@ export default function App() {
           <Route path="/speaking" element={<Protected><Speaking /></Protected>} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<Blog />} />
-          <Route path="/teacher" element={<Protected roles={['teacher', 'admin']}><Teacher /></Protected>} />
+          <Route path="/teacher" element={<Protected roles={['teacher', 'admin', 'super_admin']}><TeacherPanel /></Protected>}>
+            <Route index element={<Teacher />} />
+            <Route path="vocabulary" element={<Vocabulary />} />
+            <Route path="messages" element={<Messages />} />
+            <Route path="notifications" element={<NotificationsPage />} />
+          </Route>
+          <Route path="/student" element={<Protected><StudentPanel /></Protected>}>
+            <Route index element={<Dashboard />} />
+            <Route path="courses" element={<Courses />} />
+            <Route path="certificates" element={<Dashboard />} />
+            <Route path="vocabulary" element={<Vocabulary />} />
+            <Route path="speaking" element={<Speaking />} />
+            <Route path="messages" element={<Messages />} />
+            <Route path="notifications" element={<NotificationsPage />} />
+          </Route>
         </Routes>
       </main>
       <footer className="footer">

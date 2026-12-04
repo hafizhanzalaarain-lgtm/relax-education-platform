@@ -28,7 +28,8 @@ export default function Navbar() {
         {session && <NavLink to="/speaking">Speaking</NavLink>}
         <NavLink to="/blog">Blog</NavLink>
         {(role === 'super_admin' || role === 'admin') && <NavLink to="/admin">Admin Panel</NavLink>}
-        {(role === 'teacher' || role === 'admin') && <NavLink to="/teacher">Teacher Panel</NavLink>}
+        {role === 'student' && <NavLink to="/student">My Panel</NavLink>}
+        {(role === 'teacher' || role === 'admin' || role === 'super_admin') && <NavLink to="/teacher">Teacher Panel</NavLink>}
         {session ? (
           <button className="btn btn-ghost btn-sm" onClick={handleSignOut}>Sign Out</button>
         ) : (

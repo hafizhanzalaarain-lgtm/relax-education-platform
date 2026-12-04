@@ -1,0 +1,61 @@
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext.jsx';
+import { supabase } from '../lib/supabase.js';
+
+// One shared sidebar for every logged-in panel (Student, Teacher, Admin).
+// Each panel passes its own menu; Messages and Notifications appear in every panel with live unread counts.
+export default function PanelShell({ title, items }) {
+  const { session, signOut } = useAuth();
+  const navigate = useNavigate();
+  const [unread, setUnread] = useState({ messages: 0, notifications: 0 });
+
+  useEffect(() => {
+    if (!session) return;
+    let alive = true;
+    async function count() {
+      const [n, m] = await Promise.all([
+        supabase.from('notifications').select('id', { count: 'exact', head: true })
+          .eq('user_id', session.user.id).is('read_at', null),
+        supabase.from('messages').select('id', { count: 'exact', head: true })
+          .eq('recipient_id', session.user.id).is('read_at', null),
+      ]);
+      if (alive) setUnread({ notifications: n.count ?? 0, messages: m.count ?? 0 });
+    }
+    count();
+    const timer = setInterval(count, 30000);
+    return () => { alive = false; clearInterval(timer); };
+  }, [session]);
+
+  async function handleSignOut() {
+    await signOut();
+    navigate('/');
+  }
+
+  const all = [
+    ...items,
+    { to: 'messages', label: 'Messages', icon: '✉️', badge: unread.messages },
+    { to: 'notifications', label: 'Notifications', icon: '🔔', badge: unread.notifications },
+  ];
+
+  return (
+    <div className="panel-shell">
+      <aside className="panel-sidebar" aria-label={`${title} navigation`}>
+        <div className="panel-title">{title}</div>
+        <nav className="panel-nav">
+          {all.map((item) => (
+            <NavLink key={item.to} to={item.to} end={item.to === ''} className="panel-link">
+              <span aria-hidden="true">{item.icon}</span>
+              <span>{item.label}</span>
+              {item.badge > 0 && <span className="panel-badge">{item.badge}</span>}
+            </NavLink>
+          ))}
+        </nav>
+        <button className="btn btn-ghost btn-sm panel-signout" onClick={handleSignOut}>Sign out</button>
+      </aside>
+      <div className="panel-body">
+        <Outlet />
+      </div>
+    </div>
+  );
+}
