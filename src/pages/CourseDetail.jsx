@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { uploadFile, openFile } from '../lib/storage.js';
+import PaymentForm from '../components/PaymentForm.jsx';
 
 export default function CourseDetail() {
   const { courseId } = useParams();
@@ -47,13 +48,6 @@ export default function CourseDetail() {
 
   useEffect(() => { load(); }, [courseId, userId]);
 
-  async function enroll() {
-    if (!userId) return setNotice('Please log in to enroll.');
-    const { error } = await supabase.from('course_enrollments').insert({ course_id: courseId, student_id: userId });
-    setNotice(error ? error.message : 'You are enrolled. Welcome!');
-    load();
-  }
-
   async function submitAssignment(a) {
     const text = (drafts[a.id] ?? mySubs[a.id]?.text_answer ?? '').trim();
     const file = files[a.id] ?? null;
@@ -91,7 +85,7 @@ export default function CourseDetail() {
           <h3>{course.price > 0 ? `PKR ${course.price}` : 'Free course'}</h3>
           <p className="muted">Enroll to see classes, materials, assignments and quizzes.</p>
           <div className="form-actions">
-            <button className="btn btn-primary" onClick={enroll}>{userId ? 'Enroll now' : 'Login to enroll'}</button>
+            {userId ? <PaymentForm courseId={courseId} price={course.price} onDone={load} /> : <Link className="btn btn-primary" to="/login">Login to enroll</Link>}
           </div>
         </div>
       )}
