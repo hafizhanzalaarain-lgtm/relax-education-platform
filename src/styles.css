@@ -531,3 +531,12 @@ body, .panel-shell, .panel-main, .admin-page { font-family: 'Inter', system-ui, 
 @media (max-width: 860px) {
   .admin-main { margin-left: 0; }
 }
+
+/* Batches inside a course */
+.batches { display: flex; flex-direction: column; gap: 12px; }
+.batches h4 { margin: 0; color: var(--text); }
+.batches .form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: end; }
+.batch-row { flex-direction: column; align-items: stretch; gap: 8px; }
+.batch-students { padding: 10px 12px; background: #F7F9FC; border-radius: 12px; border: 1px solid var(--line); }
+/* Sidebars scroll on short screens so every menu item stays reachable */
+.admin-nav, .panel-sidebar { overflow-y: auto; overscroll-behavior: contain; }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase.js';
 import { useAuth } from '../../context/AuthContext.jsx';
+import BatchesManager from '../../components/admin/BatchesManager.jsx';
 
 const blank = { title: '', description: '', level: '', price: 0, teacher_id: '', is_published: false };
 
@@ -12,6 +13,7 @@ export default function CoursesSection() {
   const [form, setForm] = useState(blank);
   const [editingId, setEditingId] = useState(null);
   const [notice, setNotice] = useState('');
+  const [batchCourse, setBatchCourse] = useState(null);
 
   async function load() {
     const [c, t] = await Promise.all([
@@ -74,6 +76,7 @@ export default function CoursesSection() {
   }
 
   return (
+    <>
     <div className="grid-2">
       <form className="card form form-card" onSubmit={save}>
         <h3>{editingId ? 'Edit course' : 'New course'}</h3>
@@ -109,6 +112,7 @@ export default function CoursesSection() {
             <li key={c.id} className="row-item">
               <span>{c.title} <span className="muted">· {c.level || 'General'} · {c.price > 0 ? `PKR ${c.price}` : 'Free'}</span></span>
               <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                <button className="btn btn-ghost btn-sm" onClick={() => setBatchCourse(batchCourse?.id === c.id ? null : c)}>Batches</button>
                 <button className="btn btn-ghost btn-sm" onClick={() => startEdit(c)}>Edit</button>
                 <button className="btn btn-ghost btn-sm" onClick={() => togglePublish(c)}>{c.is_published ? 'Unpublish' : 'Publish'}</button>
                 <button className="btn btn-ghost btn-sm" onClick={() => remove(c)}>Delete</button>
@@ -120,5 +124,11 @@ export default function CoursesSection() {
         {notice && <p className="notice">{notice}</p>}
       </div>
     </div>
+    {batchCourse && (
+      <div className="card form-card">
+        <BatchesManager course={batchCourse} />
+      </div>
+    )}
+    </>
   );
 }
