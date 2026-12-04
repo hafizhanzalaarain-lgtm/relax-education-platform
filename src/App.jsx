@@ -13,6 +13,7 @@ import Admission from './pages/Admission.jsx';
 import TestTake from './pages/TestTake.jsx';
 import LiveClass from './pages/LiveClass.jsx';
 import Verify from './pages/Verify.jsx';
+import Certificate from './pages/Certificate.jsx';
 import Teacher from './pages/Teacher.jsx';
 
 export default function App() {
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="/tests/:testId" element={<Protected><TestTake /></Protected>} />
           <Route path="/live/:classId" element={<Protected><LiveClass /></Protected>} />
           <Route path="/verify/:serial" element={<Verify />} />
+          <Route path="/certificate/:serial" element={<Certificate />} />
           <Route path="/teacher" element={<Protected roles={['teacher', 'admin']}><Teacher /></Protected>} />
         </Routes>
       </main>

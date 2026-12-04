@@ -80,7 +80,7 @@ export default function Dashboard() {
             <li key={c.serial}>
               {c.courses?.title || 'Course'} · <code>{c.serial}</code>
               <div className="muted small">
-                Issued {new Date(c.issued_at).toLocaleDateString()} · <a href={`/verify/${c.serial}`} target="_blank" rel="noreferrer">Verify</a>
+                Issued {new Date(c.issued_at).toLocaleDateString()} · <a href={`/certificate/${c.serial}`} target="_blank" rel="noreferrer">Print</a> · <a href={`/verify/${c.serial}`} target="_blank" rel="noreferrer">Verify</a>
               </div>
             </li>
           ))}
