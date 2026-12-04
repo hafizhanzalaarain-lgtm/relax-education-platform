@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import UsersSection from './admin/UsersSection.jsx';
+import AdminHome from './admin/AdminHome.jsx';
 import CoursesSection from './admin/CoursesSection.jsx';
 import AssessmentManager from '../components/assessments/AssessmentManager.jsx';
 import MaterialsEditor from '../components/MaterialsEditor.jsx';
@@ -18,6 +19,7 @@ import NotificationsSection from './admin/NotificationsSection.jsx';
 
 // Each control lives in its own section. superOnly sections are hidden from Admins.
 const SECTIONS = [
+  { id: 'dashboard', label: 'Dashboard', icon: '🏠', superOnly: false, render: ({ go }) => <AdminHome onNavigate={go} /> },
   { id: 'users', label: 'Users & Roles', icon: '👥', superOnly: false, render: (p) => <UsersSection isSuper={p.isSuper} /> },
   { id: 'courses', label: 'Courses', icon: '📚', superOnly: false, render: () => <CoursesSection /> },
   {
@@ -75,7 +77,7 @@ export default function AdminConsole() {
   const { role } = useAuth();
   const isSuper = role === 'super_admin';
   const visible = SECTIONS.filter((s) => !s.superOnly || isSuper);
-  const [activeId, setActiveId] = useState('users');
+  const [activeId, setActiveId] = useState('dashboard');
   const active = visible.find((s) => s.id === activeId) ?? visible[0];
 
   return (
@@ -101,7 +103,7 @@ export default function AdminConsole() {
 
         <div className="admin-body">
           <h3 className="section-title">{active.icon} {active.label}</h3>
-          {active.render({ isSuper })}
+          {active.render({ isSuper, go: setActiveId })}
         </div>
       </div>
     </section>
