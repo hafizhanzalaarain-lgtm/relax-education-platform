@@ -78,7 +78,12 @@ const SECTIONS = [
 export default function AdminConsole() {
   const { role } = useAuth();
   const isSuper = role === 'super_admin';
-  const visible = SECTIONS.filter((s) => !s.superOnly || isSuper);
+  // Order matches the approved design; extra modules follow under "More".
+  const ORDER = ['dashboard', 'users', 'courses', 'classes', 'assessments', 'certificates', 'cms', 'notifications', 'analytics', 'settings', 'admissions', 'blog', 'materials', 'meetings', 'payments', 'security'];
+  const visible = SECTIONS
+    .filter((s) => !s.superOnly || isSuper)
+    .sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+  const MORE_FROM = visible.findIndex((s) => s.id === 'admissions');
   const [activeId, setActiveId] = useState('dashboard');
   const active = visible.find((s) => s.id === activeId) ?? visible[0];
 
@@ -93,14 +98,24 @@ export default function AdminConsole() {
               <div className="admin-brand-sub">{isSuper ? 'Super Admin panel' : 'Admin panel'}</div>
             </div>
           </div>
-          {visible.map((s) => (
-            <button
-              key={s.id}
-              className={`admin-nav-item ${active.id === s.id ? 'active' : ''}`}
-              onClick={() => setActiveId(s.id)}
-            >
-              <span aria-hidden="true">{s.icon}</span> {s.label}
-            </button>
+          {visible.map((s, i) => (
+            <div key={s.id}>
+              {i === MORE_FROM && <div className="admin-nav-group">More</div>}
+              <button
+                className={`admin-nav-item ${active.id === s.id ? 'active' : ''}`}
+                onClick={() => setActiveId(s.id)}
+              >
+                <span aria-hidden="true">{s.icon}</span> {s.label}
+                {s.id === 'users' && <span className="admin-chev">⌄</span>}
+              </button>
+              {s.id === 'users' && active.id === 'users' && (
+                <div className="admin-sub">
+                  {['Teachers', 'Students', 'Admin Staff'].map((t) => (
+                    <button key={t} className="admin-sub-item" onClick={() => setActiveId('users')}>{t}</button>
+                  ))}
+                </div>
+              )}
+            </div>
           ))}
         </aside>
 

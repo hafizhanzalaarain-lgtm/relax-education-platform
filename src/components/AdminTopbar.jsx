@@ -62,12 +62,14 @@ export default function AdminTopbar({ onOpenSection }) {
         <button className="admin-bell" onClick={() => onOpenSection?.('notifications')} aria-label={`Notifications, ${unread} unread`}>
           🔔{unread > 0 && <span className="admin-bell-dot">{unread}</span>}
         </button>
+        <button className="admin-bell" aria-label="Help">❔</button>
         <div className="admin-user">
           <span className="admin-avatar" aria-hidden="true">{(profile?.full_name || 'A').charAt(0).toUpperCase()}</span>
           <span>
             <b>{profile?.full_name || 'Admin'}</b>
             <small>{role === 'super_admin' ? 'Super Admin' : 'Admin'}</small>
           </span>
+          <span className="admin-chev">▾</span>
         </div>
       </div>
     </div>
