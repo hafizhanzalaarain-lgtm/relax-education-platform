@@ -3,5 +3,5 @@ export {
   LayoutDashboard, Users, BookOpen, Video, ClipboardList, FileQuestion, Award, FileText,
   Bell, BarChart3, Settings, Search, Menu, HelpCircle, ChevronDown, Calendar, UserPlus,
   Plus, Eye, Pencil, Trash2, Clock, CreditCard, Shield, Megaphone, Folder, Newspaper,
-  Radio, GraduationCap, X, Mail, Layers,
+  Radio, GraduationCap, X, Mail, Layers, Mic,
 } from 'lucide-react';
