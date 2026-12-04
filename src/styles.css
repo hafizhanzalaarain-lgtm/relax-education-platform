@@ -544,3 +544,7 @@ body, .panel-shell, .panel-main, .admin-page { font-family: 'Inter', system-ui, 
 .panel-topbar { height: 64px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; background: #fff; border-bottom: 1px solid var(--line); }
 .panel-topbar-title { font-weight: 800; color: var(--text); font-size: 18px; }
 @media (max-width: 760px) { .panel-topbar { padding: 0 14px; } .panel-main-col { width: 100%; } }
+.page-title { margin: 0 0 12px; color: var(--text); font-size: 22px; }
+.chip-x { border: 0; background: none; cursor: pointer; margin-left: 4px; font-weight: 800; color: inherit; }
+.cert-card { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.cert-title { font-weight: 800; color: var(--text); }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import UsersSection from './admin/UsersSection.jsx';
 import TeachersSection from './admin/TeachersSection.jsx';
+import StudentsSection from './admin/StudentsSection.jsx';
 import AdminHome from './admin/AdminHome.jsx';
 import AdminTopbar from '../components/AdminTopbar.jsx';
 import Logo from '../components/Logo.jsx';
@@ -30,7 +31,7 @@ import NotificationsSection from './admin/NotificationsSection.jsx';
 // Each control lives in its own section. superOnly sections are hidden from Admins.
 const SECTIONS = [
   { id: 'dashboard', label: 'Dashboard', icon: '🏠', superOnly: false, render: ({ go }) => <AdminHome onNavigate={go} /> },
-  { id: 'users', label: 'Users', icon: '👥', superOnly: false, render: (p) => (p.usersRole === 'teacher' ? <TeachersSection /> : <UsersSection isSuper={p.isSuper} roleFilter={p.usersRole} />) },
+  { id: 'users', label: 'Users', icon: '👥', superOnly: false, render: (p) => (p.usersRole === 'teacher' ? <TeachersSection /> : p.usersRole === 'student' ? <StudentsSection /> : <UsersSection isSuper={p.isSuper} roleFilter={p.usersRole} />) },
   { id: 'courses', label: 'Courses', icon: '📚', superOnly: false, render: () => <CoursesSection /> },
   {
     id: 'classes', label: 'Classes', icon: '🎥', superOnly: false,

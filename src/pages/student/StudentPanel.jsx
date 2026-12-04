@@ -4,6 +4,7 @@ import PanelShell from '../../components/PanelShell.jsx';
 export const STUDENT_MENU = [
   { to: '', label: 'Dashboard', icon: '🏠', end: true },
   { to: 'courses', label: 'My courses', icon: '📚' },
+  { to: 'classes', label: 'Live classes', icon: '🎥' },
   { to: 'certificates', label: 'Certificates', icon: '🏅' },
   { to: 'vocabulary', label: 'Vocabulary', icon: '🔤' },
   { to: 'speaking', label: 'Speaking practice', icon: '🎤' },
