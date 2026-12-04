@@ -68,8 +68,17 @@ export default function PanelShell({ title, items }) {
         </nav>
         <button className="btn btn-ghost btn-sm panel-signout" onClick={handleSignOut}>Sign out</button>
       </aside>
-      <div className="panel-body">
-        <Outlet />
+      <div className="panel-main-col">
+        <div className="panel-topbar">
+          <div className="panel-topbar-title">{title}</div>
+          <div className="admin-user">
+            <span className="admin-avatar" aria-hidden="true">{(session?.user?.email || 'U').charAt(0).toUpperCase()}</span>
+            <span><b>{session?.user?.user_metadata?.full_name || session?.user?.email}</b></span>
+          </div>
+        </div>
+        <div className="panel-body">
+          <Outlet />
+        </div>
       </div>
     </div>
   );
