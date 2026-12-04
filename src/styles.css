@@ -514,3 +514,12 @@ body, .panel-shell, .panel-main, .admin-page { font-family: 'Inter', system-ui, 
   table.table { display: block; overflow-x: auto; white-space: nowrap; }
   .admin-user small, .admin-user b { display: none; }
 }
+
+/* ===== Layout fixes: sidebar full height from the top, no leftover card around content, KPI trend placement ===== */
+.admin-shell { display: flex; flex-wrap: nowrap; gap: 0; align-items: stretch; min-height: 100vh; }
+.admin-nav { position: sticky; top: 0; height: 100vh; min-height: 0; border: 0; border-radius: 0; margin: 0; align-self: flex-start; box-sizing: border-box; }
+.admin-main { min-width: 0; }
+.admin-body { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 24px 28px; gap: 0; }
+.admin-page { margin: 0; }
+.kpi2 { position: relative; padding-bottom: 30px; }
+.kpi2-trend { position: absolute; right: 16px; bottom: 12px; font-size: 12px; font-weight: 700; }
