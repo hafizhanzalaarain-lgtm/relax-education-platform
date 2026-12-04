@@ -12,7 +12,9 @@ import ClassesSection from './admin/ClassesSection.jsx';
 import BlogSection from './admin/BlogSection.jsx';
 import AuditSection from './admin/AuditSection.jsx';
 import SettingsSection from './admin/SettingsSection.jsx';
-import PlannedSection from './admin/PlannedSection.jsx';
+import MeetingServersSection from './admin/MeetingServersSection.jsx';
+import PaymentsSection from './admin/PaymentsSection.jsx';
+import NotificationsSection from './admin/NotificationsSection.jsx';
 
 // Each control lives in its own section. superOnly sections are hidden from Admins.
 const SECTIONS = [
@@ -47,22 +49,16 @@ const SECTIONS = [
     render: () => <CmsSection />,
   },
   {
-    id: 'meetings', label: 'Meeting Servers', icon: '🛰️', superOnly: true,
-    render: () => <PlannedSection title="Meeting servers" phase="Phase 2b"
-      description="Monitor active meetings, participants, bandwidth, and set meeting limits."
-      needs={['mediasoup media server on a VPS', 'coturn TURN server', 'Monitoring endpoint']} />,
+    id: 'meetings', label: 'Meeting Servers', icon: '🛰️', superOnly: false,
+    render: () => <MeetingServersSection />,
   },
   {
-    id: 'payments', label: 'Payments', icon: '💳', superOnly: true,
-    render: () => <PlannedSection title="Payments and subscriptions" phase="Phase 3"
-      description="Paid courses, subscriptions, coupons, invoices, and refunds."
-      needs={['Payment gateway merchant accounts (JazzCash, Easypaisa, or bank)', 'Payment webhook (Edge Function)']} />,
+    id: 'payments', label: 'Payments & Coupons', icon: '💳', superOnly: false,
+    render: () => <PaymentsSection />,
   },
   {
     id: 'notifications', label: 'Notifications', icon: '🔔', superOnly: false,
-    render: () => <PlannedSection title="Notifications and templates" phase="Phase 3"
-      description="Email and in-app alerts with editable templates."
-      needs={['Email provider account', 'Notification templates UI']} />,
+    render: () => <NotificationsSection />,
   },
   {
     id: 'analytics', label: 'Analytics & Reports', icon: '📊', superOnly: false,

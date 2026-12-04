@@ -6,6 +6,7 @@ import { HOMEPAGE_DEFAULTS, loadHomepage } from '../../lib/homepage.js';
 export default function CmsSection() {
   const [form, setForm] = useState(null);
   const [notice, setNotice] = useState('');
+  const [previewKey, setPreviewKey] = useState(0);
 
   useEffect(() => { loadHomepage().then(setForm); }, []);
 
@@ -65,6 +66,15 @@ export default function CmsSection() {
         <button className="btn btn-primary" onClick={save}>Save homepage</button>
       </div>
       {notice && <p className="notice">{notice}</p>}
+
+      <div className="card form-card">
+        <div className="toolbar">
+          <h3>Live preview (the real homepage)</h3>
+          <button className="btn btn-ghost btn-sm" onClick={() => setPreviewKey((k) => k + 1)}>Refresh preview</button>
+        </div>
+        <p className="muted small">This is the exact public homepage. Save first, then refresh to see the change.</p>
+        <iframe key={previewKey} src="/" title="Homepage preview" style={{ width: '100%', height: 640, border: '1px solid #ddd', borderRadius: 12 }} />
+      </div>
     </div>
   );
 }

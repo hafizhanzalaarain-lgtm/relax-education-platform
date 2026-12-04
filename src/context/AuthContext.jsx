@@ -7,6 +7,7 @@ export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [suspended, setSuspended] = useState(false);
 
   async function loadProfile(userId) {
     if (!userId) {
@@ -19,6 +20,14 @@ export function AuthProvider({ children }) {
       await supabase.rpc('ensure_my_profile');
       ({ data } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle());
     }
+    if (data && data.is_active === false) {
+      // Disabled accounts are signed out immediately, not just hidden.
+      await supabase.auth.signOut();
+      setProfile(null);
+      setSuspended(true);
+      return;
+    }
+    setSuspended(false);
     setProfile(data ?? null);
   }
 
@@ -40,6 +49,7 @@ export function AuthProvider({ children }) {
     profile,
     role: profile?.role ?? null,
     loading,
+    suspended,
     signIn: (email, password) => supabase.auth.signInWithPassword({ email, password }),
     signUp: (email, password, fullName) =>
       supabase.auth.signUp({ email, password, options: { data: { full_name: fullName } } }),
