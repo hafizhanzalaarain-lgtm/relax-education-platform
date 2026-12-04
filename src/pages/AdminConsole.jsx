@@ -8,6 +8,7 @@ import AdmissionsSection from './admin/AdmissionsSection.jsx';
 import CertificatesSection from './admin/CertificatesSection.jsx';
 import AnalyticsSection from './admin/AnalyticsSection.jsx';
 import CmsSection from './admin/CmsSection.jsx';
+import ClassesSection from './admin/ClassesSection.jsx';
 import AuditSection from './admin/AuditSection.jsx';
 import SettingsSection from './admin/SettingsSection.jsx';
 import PlannedSection from './admin/PlannedSection.jsx';
@@ -18,9 +19,7 @@ const SECTIONS = [
   { id: 'courses', label: 'Courses', icon: '📚', superOnly: false, render: () => <CoursesSection /> },
   {
     id: 'classes', label: 'Live Classes', icon: '🎥', superOnly: false,
-    render: () => <PlannedSection title="Live class scheduling" phase="Phase 2a"
-      description="Schedule classes, join with one click, attendance, and host controls."
-      needs={['Realtime signaling setup', 'Classroom UI (camera, mic, chat, whiteboard)', 'Attendance records']} />,
+    render: () => <ClassesSection />,
   },
   {
     id: 'assessments', label: 'Assessments', icon: '📝', superOnly: false,
