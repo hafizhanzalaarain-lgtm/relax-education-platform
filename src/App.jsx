@@ -5,7 +5,7 @@ import Home from './pages/Home.jsx';
 import Auth from './pages/Auth.jsx';
 import TeacherLogin from './pages/TeacherLogin.jsx';
 import Setup from './pages/Setup.jsx';
-import AdminPanel from './pages/AdminPanel.jsx';
+import AdminConsole from './pages/AdminConsole.jsx';
 import Courses from './pages/Courses.jsx';
 import CourseDetail from './pages/CourseDetail.jsx';
 import Dashboard from './pages/Dashboard.jsx';
@@ -24,7 +24,7 @@ export default function App() {
           <Route path="/login" element={<Auth />} />
           <Route path="/teacher-login" element={<TeacherLogin />} />
           <Route path="/setup" element={<Setup />} />
-          <Route path="/admin" element={<Protected roles={['super_admin', 'admin']}><AdminPanel /></Protected>} />
+          <Route path="/admin" element={<Protected roles={['super_admin', 'admin']}><AdminConsole /></Protected>} />
           <Route path="/courses" element={<Courses />} />
           <Route path="/courses/:courseId" element={<CourseDetail />} />
           <Route path="/admission" element={<Admission />} />
