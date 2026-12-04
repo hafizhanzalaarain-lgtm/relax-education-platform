@@ -92,6 +92,7 @@ export default function LiveClass() {
         onChat: setMessages,
         onBoard: setStrokes,
         onShare: setShare,
+        onRemoved: () => { leave(); setNotice('Your teacher removed you from this class.'); },
       });
       roomRef.current = r;
       await r.start();
@@ -295,10 +296,21 @@ export default function LiveClass() {
 
             {panel === 'people' && (
               <div style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10, overflowY: 'auto' }}>
+                {isStaff && room.remote.length > 0 && (
+                  <button style={smallBtn} onClick={() => r().sendControl('all', 'mute')}>Mute everyone</button>
+                )}
                 {everyone.map((p) => (
-                  <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
+                  <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, fontSize: 14 }}>
                     <span>{p.name}</span>
-                    <span style={{ opacity: 0.75 }}>{p.hand ? 'Hand raised' : ''} {p.mic === false ? 'Muted' : ''}</span>
+                    <span style={{ display: 'flex', gap: 6, alignItems: 'center', opacity: 0.85 }}>
+                      {p.hand ? 'Hand raised' : ''} {p.mic === false ? 'Muted' : ''}
+                      {isStaff && p.id !== 'me' && (
+                        <>
+                          <button style={smallBtn} onClick={() => r().sendControl(p.id, 'mute')}>Mute</button>
+                          <button style={smallBtn} onClick={() => r().sendControl(p.id, 'remove')}>Remove</button>
+                        </>
+                      )}
+                    </span>
                   </div>
                 ))}
               </div>

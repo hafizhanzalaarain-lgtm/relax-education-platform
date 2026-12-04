@@ -1,24 +1,29 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { HOMEPAGE_DEFAULTS, loadHomepage } from '../lib/homepage.js';
 
+// Public homepage. Text comes from the CMS (settings key "homepage") with safe defaults.
 export default function Home() {
+  const [c, setC] = useState(HOMEPAGE_DEFAULTS);
+
+  useEffect(() => { loadHomepage().then(setC); }, []);
+
   return (
     <>
       <section className="hero">
         <div className="container hero-inner">
           <div>
-            <span className="pill live">Admissions open · Class 6 to 10</span>
-            <h1>Learn live with <span>expert teachers</span>, from anywhere.</h1>
-            <p className="lead">
-              Join live classes with voice, video and screen sharing. Submit assignments and take timed tests online, all in one academy.
-            </p>
+            <span className="pill live">{c.badge}</span>
+            <h1>{c.title}</h1>
+            <p className="lead">{c.lead}</p>
             <div className="hero-actions">
-              <Link className="btn btn-gold" to="/admission">Apply for Admission</Link>
-              <Link className="btn btn-glass" to="/courses">Browse Courses</Link>
+              <Link className="btn btn-gold" to="/admission">{c.primaryText}</Link>
+              <Link className="btn btn-glass" to="/courses">{c.secondaryText}</Link>
             </div>
             <div className="hero-stats">
-              <div><b>250+</b><span>Active students</span></div>
-              <div><b>12</b><span>Expert teachers</span></div>
-              <div><b>98%</b><span>Parent satisfaction</span></div>
+              {c.stats.map((s, i) => (
+                <div key={i}><b>{s.value}</b><span>{s.label}</span></div>
+              ))}
             </div>
           </div>
 
@@ -49,21 +54,13 @@ export default function Home() {
           <p>Three simple steps to start learning with us.</p>
         </div>
         <div className="grid-3">
-          <div className="card tilt">
-            <span className="step-no">01</span>
-            <h3>Apply online</h3>
-            <p>Fill the admission form, upload documents, and get confirmation.</p>
-          </div>
-          <div className="card tilt">
-            <span className="step-no">02</span>
-            <h3>Join live classes</h3>
-            <p>Attend sessions with your teacher and classmates, with whiteboard and screen sharing.</p>
-          </div>
-          <div className="card tilt">
-            <span className="step-no">03</span>
-            <h3>Learn and test</h3>
-            <p>Submit assignments and take timed quizzes with audio or video questions.</p>
-          </div>
+          {c.steps.map((s, i) => (
+            <div key={i} className="card tilt">
+              <span className="step-no">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </div>
+          ))}
         </div>
       </section>
     </>

@@ -7,6 +7,8 @@ import MaterialsEditor from '../components/MaterialsEditor.jsx';
 import AdmissionsSection from './admin/AdmissionsSection.jsx';
 import CertificatesSection from './admin/CertificatesSection.jsx';
 import AnalyticsSection from './admin/AnalyticsSection.jsx';
+import CmsSection from './admin/CmsSection.jsx';
+import AuditSection from './admin/AuditSection.jsx';
 import SettingsSection from './admin/SettingsSection.jsx';
 import PlannedSection from './admin/PlannedSection.jsx';
 
@@ -37,10 +39,8 @@ const SECTIONS = [
     render: () => <CertificatesSection />,
   },
   {
-    id: 'cms', label: 'Website CMS', icon: '🧩', superOnly: false,
-    render: () => <PlannedSection title="Block-based CMS" phase="Phase 2a"
-      description="Edit the homepage, banners, FAQ, footer and custom pages without code."
-      needs={['Block editor with drag and drop', 'Draft and publish, preview', 'Media library in Storage']} />,
+    id: 'cms', label: 'Website CMS', icon: '🧩', superOnly: true,
+    render: () => <CmsSection />,
   },
   {
     id: 'meetings', label: 'Meeting Servers', icon: '🛰️', superOnly: true,
@@ -66,9 +66,7 @@ const SECTIONS = [
   },
   {
     id: 'security', label: 'Security & Audit', icon: '🔐', superOnly: true,
-    render: () => <PlannedSection title="Security and audit log" phase="Phase 3"
-      description="Who changed what, when. Session list and account lockouts."
-      needs={['Audit log table and triggers', 'Session management']} />,
+    render: () => <AuditSection />,
   },
   { id: 'settings', label: 'Teacher Panel, Modules & Branding', icon: '⚙️', superOnly: true, render: () => <SettingsSection /> },
 ];

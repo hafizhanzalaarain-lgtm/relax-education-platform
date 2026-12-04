@@ -10,8 +10,9 @@ const ICE_SERVERS = {
 };
 
 export class Classroom {
-  constructor({ roomId, name, onUpdate, onChat, onBoard, onShare }) {
+  constructor({ roomId, name, onUpdate, onChat, onBoard, onShare, onRemoved }) {
     this.roomId = roomId;
+    this.onRemoved = onRemoved; // called when a teacher removes this person from the room
     this.name = name || 'Participant';
     this.id = crypto.randomUUID();
     this.joinedAt = Date.now();
@@ -43,7 +44,8 @@ export class Classroom {
       .on('broadcast', { event: 'chat' }, ({ payload }) => this.pushChat(payload))
       .on('broadcast', { event: 'state' }, ({ payload }) => this.handleState(payload))
       .on('broadcast', { event: 'board' }, ({ payload }) => this.handleBoard(payload))
-      .on('broadcast', { event: 'share' }, ({ payload }) => this.handleShare(payload));
+      .on('broadcast', { event: 'share' }, ({ payload }) => this.handleShare(payload))
+      .on('broadcast', { event: 'control' }, ({ payload }) => this.handleControl(payload));
 
     await new Promise((resolve, reject) => {
       this.channel.subscribe((status) => {
@@ -97,6 +99,24 @@ export class Classroom {
     if (msg.type === 'stop') this.share = null;
     else this.share = { path: msg.path, title: msg.title, page: msg.page ?? 1 };
     this.onShare?.(this.share);
+  }
+
+  // Teacher controls. Only staff send these; each participant applies the ones aimed at them.
+  sendControl(target, action) {
+    this.channel?.send({ type: 'broadcast', event: 'control', payload: { from: this.id, target, action } });
+  }
+
+  handleControl({ target, action }) {
+    if (target !== 'all' && target !== this.id) return;
+    if (action === 'mute') {
+      const track = this.local?.getAudioTracks()[0];
+      if (track) track.enabled = false;
+      this.state.mic = false;
+      this.broadcastState();
+    }
+    if (action === 'remove') {
+      this.onRemoved?.();
+    }
   }
 
   // The video track this person sends: the screen while sharing, otherwise the camera.
