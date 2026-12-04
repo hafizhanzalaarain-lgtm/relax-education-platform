@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase.js';
+import { openFile } from '../../lib/storage.js';
 
 // Grade quiz attempts (manual part) and assignment submissions for one course.
 export default function Grading({ courseId }) {
@@ -105,7 +106,13 @@ export default function Grading({ courseId }) {
               ) : (
                 <tr key={r.id}>
                   <td>{r.profiles?.full_name || 'Student'}</td>
-                  <td style={{ maxWidth: 320 }}>{r.text_answer || (r.file_url ? 'File submitted' : '—')}</td>
+                  <td style={{ maxWidth: 320 }}>
+                    {r.text_answer || (r.file_url ? 'File submitted' : '—')}
+                    {r.file_url && (
+                      <button className="btn btn-ghost btn-sm" style={{ marginLeft: 6 }}
+                        onClick={() => openFile('submissions', r.file_url).catch((err) => setNotice(err.message))}>Open file</button>
+                    )}
+                  </td>
                   <td>
                     <input type="number" min="0" style={{ width: 90 }} defaultValue={r.marks ?? ''}
                       onChange={(e) => setDrafts({ ...drafts, [r.id]: e.target.value })} />

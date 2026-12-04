@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import UsersSection from './admin/UsersSection.jsx';
 import CoursesSection from './admin/CoursesSection.jsx';
 import AssessmentManager from '../components/assessments/AssessmentManager.jsx';
+import MaterialsEditor from '../components/MaterialsEditor.jsx';
 import SettingsSection from './admin/SettingsSection.jsx';
 import PlannedSection from './admin/PlannedSection.jsx';
 
@@ -19,6 +20,10 @@ const SECTIONS = [
   {
     id: 'assessments', label: 'Assessments', icon: '📝', superOnly: false,
     render: () => <AssessmentManager />,
+  },
+  {
+    id: 'materials', label: 'Materials', icon: '📁', superOnly: false,
+    render: () => <MaterialsEditor />,
   },
   {
     id: 'certificates', label: 'Certificates', icon: '🏅', superOnly: false,

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { uploadFile, openFile } from '../lib/storage.js';
 
 export default function CourseDetail() {
   const { courseId } = useParams();
@@ -13,6 +14,7 @@ export default function CourseDetail() {
   const [assignments, setAssignments] = useState([]);
   const [mySubs, setMySubs] = useState({});
   const [drafts, setDrafts] = useState({});
+  const [files, setFiles] = useState({});
   const [materials, setMaterials] = useState([]);
   const [classes, setClasses] = useState([]);
   const [notice, setNotice] = useState('');
@@ -34,7 +36,7 @@ export default function CourseDetail() {
     const [qz, asg, subs, mats] = await Promise.all([
       supabase.from('quizzes').select('id, title, duration_minutes').eq('course_id', courseId).eq('is_published', true),
       supabase.from('assignments').select('id, title, instructions, due_at, max_marks').eq('course_id', courseId).order('due_at'),
-      supabase.from('submissions').select('assignment_id, text_answer, marks, feedback').eq('student_id', userId),
+      supabase.from('submissions').select('assignment_id, text_answer, file_url, marks, feedback').eq('student_id', userId),
       supabase.from('materials').select('id, title, kind, file_url').eq('course_id', courseId).order('position'),
     ]);
     setQuizzes(qz.data ?? []);
@@ -54,12 +56,23 @@ export default function CourseDetail() {
 
   async function submitAssignment(a) {
     const text = (drafts[a.id] ?? mySubs[a.id]?.text_answer ?? '').trim();
-    if (!text) return setNotice('Write your answer before submitting.');
-    const { error } = await supabase.from('submissions').upsert(
-      { assignment_id: a.id, student_id: userId, text_answer: text, submitted_at: new Date().toISOString() },
-      { onConflict: 'assignment_id,student_id' },
-    );
-    setNotice(error ? error.message : 'Assignment submitted.');
+    const file = files[a.id] ?? null;
+    if (!text && !file && !mySubs[a.id]?.file_url) return setNotice('Write your answer or attach a file before submitting.');
+    try {
+      // Each student writes only inside their own folder: <student_id>/<assignment_id>/...
+      const fileUrl = file
+        ? await uploadFile('submissions', `${userId}/${a.id}`, file)
+        : (mySubs[a.id]?.file_url ?? null);
+      const { error } = await supabase.from('submissions').upsert(
+        { assignment_id: a.id, student_id: userId, text_answer: text || null, file_url: fileUrl, submitted_at: new Date().toISOString() },
+        { onConflict: 'assignment_id,student_id' },
+      );
+      if (error) throw error;
+      setFiles({ ...files, [a.id]: null });
+      setNotice('Assignment submitted.');
+    } catch (err) {
+      setNotice(err.message);
+    }
     load();
   }
 
@@ -99,7 +112,10 @@ export default function CourseDetail() {
             <h3>Study materials</h3>
             <ul className="list">
               {materials.map((m) => (
-                <li key={m.id}><a href={m.file_url} target="_blank" rel="noreferrer">{m.title}</a> <span className="muted small">· {m.kind}</span></li>
+                <li key={m.id}>
+                  <button className="btn btn-ghost btn-sm" onClick={() => openFile('materials', m.file_url).catch((err) => setNotice(err.message))}>{m.title}</button>
+                  <span className="muted small"> · {m.kind}</span>
+                </li>
               ))}
               {!materials.length && <li>No materials yet.</li>}
             </ul>
@@ -128,6 +144,18 @@ export default function CourseDetail() {
                     defaultValue={sub?.text_answer ?? ''}
                     onChange={(e) => setDrafts({ ...drafts, [a.id]: e.target.value })}
                   />
+                  {!locked && (
+                    <label className="small">Attach a file (optional, up to 20 MB)
+                      <input type="file" disabled={locked}
+                        accept=".pdf,.mp3,.wav,.m4a,.mp4,.webm,.png,.jpg,.jpeg,.docx"
+                        onChange={(e) => setFiles({ ...files, [a.id]: e.target.files[0] ?? null })} />
+                    </label>
+                  )}
+                  {sub?.file_url && (
+                    <p className="small">
+                      Your file: <button className="btn btn-ghost btn-sm" onClick={() => openFile('submissions', sub.file_url).catch((err) => setNotice(err.message))}>Open</button>
+                    </p>
+                  )}
                   <div className="form-actions">
                     {sub && !locked && <span className="muted small">Submitted. You can edit until it is graded.</span>}
                     {!locked && <button className="btn btn-primary btn-sm" onClick={() => submitAssignment(a)}>{sub ? 'Update submission' : 'Submit'}</button>}
