@@ -12,6 +12,7 @@ import Dashboard from './pages/Dashboard.jsx';
 import Admission from './pages/Admission.jsx';
 import TestTake from './pages/TestTake.jsx';
 import LiveClass from './pages/LiveClass.jsx';
+import Verify from './pages/Verify.jsx';
 import Teacher from './pages/Teacher.jsx';
 
 export default function App() {
@@ -31,6 +32,7 @@ export default function App() {
           <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />
           <Route path="/tests/:testId" element={<Protected><TestTake /></Protected>} />
           <Route path="/live/:classId" element={<Protected><LiveClass /></Protected>} />
+          <Route path="/verify/:serial" element={<Verify />} />
           <Route path="/teacher" element={<Protected roles={['teacher', 'admin']}><Teacher /></Protected>} />
         </Routes>
       </main>

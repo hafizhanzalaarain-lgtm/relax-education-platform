@@ -5,6 +5,8 @@ import CoursesSection from './admin/CoursesSection.jsx';
 import AssessmentManager from '../components/assessments/AssessmentManager.jsx';
 import MaterialsEditor from '../components/MaterialsEditor.jsx';
 import AdmissionsSection from './admin/AdmissionsSection.jsx';
+import CertificatesSection from './admin/CertificatesSection.jsx';
+import AnalyticsSection from './admin/AnalyticsSection.jsx';
 import SettingsSection from './admin/SettingsSection.jsx';
 import PlannedSection from './admin/PlannedSection.jsx';
 
@@ -32,9 +34,7 @@ const SECTIONS = [
   },
   {
     id: 'certificates', label: 'Certificates', icon: '🏅', superOnly: false,
-    render: () => <PlannedSection title="Certificates" phase="Phase 2a"
-      description="Templates, automatic issuing after completion, and public verification by serial number."
-      needs={['Template designer', 'PDF generation (Edge Function)', 'Public verification page']} />,
+    render: () => <CertificatesSection />,
   },
   {
     id: 'cms', label: 'Website CMS', icon: '🧩', superOnly: false,
@@ -62,9 +62,7 @@ const SECTIONS = [
   },
   {
     id: 'analytics', label: 'Analytics & Reports', icon: '📊', superOnly: false,
-    render: () => <PlannedSection title="Analytics and exports" phase="Phase 3"
-      description="Live charts for users, enrollments, attendance, and results. Export as PDF, Excel or CSV."
-      needs={['Date filters', 'Export Edge Function']} />,
+    render: () => <AnalyticsSection />,
   },
   {
     id: 'security', label: 'Security & Audit', icon: '🔐', superOnly: true,
