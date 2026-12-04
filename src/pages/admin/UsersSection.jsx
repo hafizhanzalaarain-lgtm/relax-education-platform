@@ -5,13 +5,20 @@ import { useAuth } from '../../context/AuthContext.jsx';
 // Users & Roles. Admins may assign student and teacher. Only Super Admin may touch admin and super admin,
 // create accounts, and delete accounts. Account creation and deletion go through the admin-users Edge Function,
 // which holds the service key on the server.
-export default function UsersSection({ isSuper }) {
+const ROLE_OF_FILTER = { teacher: ['teacher'], student: ['student'], staff: ['admin', 'super_admin'] };
+const TITLE_OF_FILTER = { teacher: 'Teachers', student: 'Students', staff: 'Admin Staff' };
+
+export default function UsersSection({ isSuper, roleFilter = null }) {
   const { session } = useAuth();
   const myId = session?.user?.id;
   const [users, setUsers] = useState([]);
   const [notice, setNotice] = useState('');
   const [query, setQuery] = useState('');
-  const [form, setForm] = useState({ email: '', password: '', full_name: '', role: 'student' });
+  const [form, setForm] = useState({ email: '', password: '', full_name: '', role: roleFilter === 'teacher' ? 'teacher' : 'student' });
+
+  useEffect(() => {
+    setForm((f) => ({ ...f, role: roleFilter === 'teacher' ? 'teacher' : roleFilter === 'staff' ? 'admin' : 'student' }));
+  }, [roleFilter]);
   const [busy, setBusy] = useState(false);
 
   async function load() {
@@ -91,7 +98,10 @@ export default function UsersSection({ isSuper }) {
   };
 
   const q = query.toLowerCase();
-  const filtered = users.filter((u) => (u.full_name || '').toLowerCase().includes(q) || u.role.includes(q));
+  const inFilter = (u) => !roleFilter || ROLE_OF_FILTER[roleFilter].includes(u.role);
+  const filtered = users
+    .filter(inFilter)
+    .filter((u) => (u.full_name || '').toLowerCase().includes(q) || u.role.includes(q));
 
   return (
     <div className="card form-card">
@@ -117,7 +127,7 @@ export default function UsersSection({ isSuper }) {
 
       <div className="toolbar">
         <input placeholder="Search by name or role" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <span className="muted">{users.length} users</span>
+        <span className="muted">{filtered.length} {roleFilter ? TITLE_OF_FILTER[roleFilter].toLowerCase() : 'users'}</span>
       </div>
 
       <div className="table-wrap">

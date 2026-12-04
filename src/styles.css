@@ -523,3 +523,11 @@ body, .panel-shell, .panel-main, .admin-page { font-family: 'Inter', system-ui, 
 .admin-page { margin: 0; }
 .kpi2 { position: relative; padding-bottom: 30px; }
 .kpi2-trend { position: absolute; right: 16px; bottom: 12px; font-size: 12px; font-weight: 700; }
+
+/* Sidebar anchored to the viewport so it starts at the very top; content sits beside it */
+.admin-nav { position: fixed; top: 0; left: 0; bottom: 0; height: 100vh; z-index: 40; }
+.admin-main { margin-left: 240px; }
+.admin-sub-item.on { color: #fff; background: rgba(36,125,216,.35); }
+@media (max-width: 860px) {
+  .admin-main { margin-left: 0; }
+}

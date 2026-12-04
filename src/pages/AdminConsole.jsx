@@ -29,7 +29,7 @@ import NotificationsSection from './admin/NotificationsSection.jsx';
 // Each control lives in its own section. superOnly sections are hidden from Admins.
 const SECTIONS = [
   { id: 'dashboard', label: 'Dashboard', icon: '🏠', superOnly: false, render: ({ go }) => <AdminHome onNavigate={go} /> },
-  { id: 'users', label: 'Users', icon: '👥', superOnly: false, render: (p) => <UsersSection isSuper={p.isSuper} /> },
+  { id: 'users', label: 'Users', icon: '👥', superOnly: false, render: (p) => <UsersSection isSuper={p.isSuper} roleFilter={p.usersRole} /> },
   { id: 'courses', label: 'Courses', icon: '📚', superOnly: false, render: () => <CoursesSection /> },
   {
     id: 'classes', label: 'Classes', icon: '🎥', superOnly: false,
@@ -93,6 +93,7 @@ export default function AdminConsole() {
   const MORE_FROM = visible.findIndex((s) => s.id === 'admissions');
   const [activeId, setActiveId] = useState('dashboard');
   const [navOpen, setNavOpen] = useState(false);
+  const [usersRole, setUsersRole] = useState(null);
   const active = visible.find((s) => s.id === activeId) ?? visible[0];
 
   return (
@@ -111,15 +112,16 @@ export default function AdminConsole() {
               {i === MORE_FROM && <div className="admin-nav-group">More</div>}
               <button
                 className={`admin-nav-item ${active.id === s.id ? 'active' : ''}`}
-                onClick={() => { setActiveId(s.id); setNavOpen(false); }}
+                onClick={() => { if (s.id === 'users') setUsersRole(null); setActiveId(s.id); setNavOpen(false); }}
               >
                 {(() => { const I = ICONS[s.id]; return I ? <I size={18} aria-hidden="true" /> : null; })()} <span>{s.label}</span>
                 {s.id === 'users' && <ChevronDown size={16} className="admin-chev" aria-hidden="true" />}
               </button>
               {s.id === 'users' && active.id === 'users' && (
                 <div className="admin-sub">
-                  {['Teachers', 'Students', 'Admin Staff'].map((t) => (
-                    <button key={t} className="admin-sub-item" onClick={() => setActiveId('users')}>{t}</button>
+                  {[['Teachers', 'teacher'], ['Students', 'student'], ['Admin Staff', 'staff']].map(([t, key]) => (
+                    <button key={t} className={`admin-sub-item ${usersRole === key ? 'on' : ''}`}
+                      onClick={() => { setUsersRole(key); setActiveId('users'); setNavOpen(false); }}>{t}</button>
                   ))}
                 </div>
               )}
@@ -131,7 +133,7 @@ export default function AdminConsole() {
           <AdminTopbar onOpenSection={setActiveId} onToggleNav={() => setNavOpen((v) => !v)} />
           <div className="admin-body">
             <h3 className="section-title">{active.label}</h3>
-            {active.render({ isSuper, go: setActiveId })}
+            {active.render({ isSuper, go: setActiveId, usersRole })}
           </div>
         </div>
       </div>
