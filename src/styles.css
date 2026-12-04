@@ -478,3 +478,39 @@ body, .panel-shell, .panel-main, .admin-page { font-family: 'Inter', system-ui, 
 .admin-sub-item:hover { background: rgba(255,255,255,.08); }
 .ad-range { border-color: var(--line); color: var(--text); }
 .ad-search, .admin-search input, .ad-select { border-color: var(--line); }
+
+/* ===== Icons, mobile navigation and responsive admin ===== */
+.admin-menu-btn { display: none; border: 0; background: #F3F5FB; border-radius: 10px; width: 40px; height: 40px; cursor: pointer; align-items: center; justify-content: center; color: var(--text); }
+.admin-search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.admin-search input { padding-left: 38px; }
+.admin-nav-item { gap: 12px; }
+.admin-nav-item svg { flex: 0 0 auto; }
+.admin-chev { transition: transform .2s; }
+.admin-bell svg, .admin-bell-dot { vertical-align: middle; }
+.kpi2-icon { color: var(--blue); }
+.kpi2-violet .kpi2-icon { color: var(--purple); }
+.kpi2-amber .kpi2-icon { color: #B7791F; }
+.kpi2-green .kpi2-icon { color: var(--success); }
+.ad-quick button { display: flex; align-items: center; gap: 10px; }
+.ad-today { display: inline-flex; align-items: center; gap: 4px; }
+.list li svg { vertical-align: -2px; margin-right: 4px; color: var(--blue); }
+@media (max-width: 860px) {
+  .admin-shell { flex-direction: column; }
+  .admin-nav { position: fixed; inset: 0 auto 0 0; z-index: 50; transform: translateX(-100%); transition: transform .25s ease; }
+  .admin-nav.open { transform: translateX(0); }
+  .admin-menu-btn { display: inline-flex; }
+  .admin-topbar { padding: 12px 14px; gap: 10px; flex-wrap: wrap; }
+  .admin-search { order: 3; flex-basis: 100%; max-width: none; }
+  .admin-body { padding: 16px; }
+  .ad-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .kpi2 { padding: 12px; gap: 10px; flex-direction: column; align-items: flex-start; }
+  .kpi2-icon { width: 40px; height: 40px; font-size: 20px; }
+  .kpi2-value { font-size: 20px; }
+  .ad-row-3, .ad-row-2 { grid-template-columns: 1fr; }
+  .ad-span-2 { grid-column: auto; }
+  .ad-class { grid-template-columns: 80px 1fr; }
+  .ad-class .ad-today { grid-column: 2; }
+  .ad-quick { grid-template-columns: 1fr 1fr; }
+  table.table { display: block; overflow-x: auto; white-space: nowrap; }
+  .admin-user small, .admin-user b { display: none; }
+}

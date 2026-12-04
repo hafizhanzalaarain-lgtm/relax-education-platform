@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { LineChart, Donut, BarChart } from '../../components/dash/DashKit.jsx';
+import { Users, UserPlus, BookOpen, Video, CreditCard, Clock, Calendar, Bell, Eye, Pencil, Plus } from '../../components/icons.js';
 
 // Admin dashboard, laid out like the approved design. Numbers come from the database only.
 const MONTHS = 6;
@@ -156,10 +157,10 @@ export default function AdminHome({ onNavigate }) {
       </div>
 
       <div className="ad-kpis">
-        <Kpi tone="blue" icon="👥" label="Total Students" value={d.students.toLocaleString()} trend={d.studentTrend} />
-        <Kpi tone="violet" icon="🧑‍🏫" label="Total Teachers" value={d.teachers.toLocaleString()} />
-        <Kpi tone="amber" icon="📘" label="Total Courses" value={d.courses.toLocaleString()} />
-        <Kpi tone="green" icon="🗓️" label="Classes Today" value={d.classesToday.toLocaleString()} trend={d.classTrend} />
+        <Kpi tone="blue" icon={<Users size={24} />} label="Total Students" value={d.students.toLocaleString()} trend={d.studentTrend} />
+        <Kpi tone="violet" icon={<UserPlus size={24} />} label="Total Teachers" value={d.teachers.toLocaleString()} />
+        <Kpi tone="amber" icon={<BookOpen size={24} />} label="Total Courses" value={d.courses.toLocaleString()} />
+        <Kpi tone="green" icon={<Calendar size={24} />} label="Classes Today" value={d.classesToday.toLocaleString()} trend={d.classTrend} />
       </div>
 
       <div className="ad-row ad-row-3">
@@ -195,7 +196,7 @@ export default function AdminHome({ onNavigate }) {
               <li key={c.id} className="ad-class">
                 <span className="ad-time">{new Date(c.starts_at).toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit' })}</span>
                 <span>{c.title}</span>
-                <span className="ad-today">🎥 Today</span>
+                <span className="ad-today"><Video size={14} /> Today</span>
               </li>
             ))}
           </ul>
@@ -204,7 +205,7 @@ export default function AdminHome({ onNavigate }) {
           <ul className="ad-list">
             {d.notes.length === 0 && <li className="muted">No notifications.</li>}
             {d.notes.map((n) => (
-              <li key={n.id}>📢 {n.title} <span className="muted small">{new Date(n.created_at).toLocaleString()}</span></li>
+              <li key={n.id}><Bell size={14} /> {n.title} <span className="muted small">{new Date(n.created_at).toLocaleString()}</span></li>
             ))}
           </ul>
         </Card>
@@ -213,10 +214,10 @@ export default function AdminHome({ onNavigate }) {
       <div className="ad-row ad-row-3">
         <Card title="Quick Actions">
           <div className="ad-quick">
-            <button onClick={() => onNavigate?.('users')}>＋ Add New Student</button>
-            <button onClick={() => onNavigate?.('users')}>🎓 Add New Teacher</button>
-            <button onClick={() => onNavigate?.('courses')}>📘 Create Course</button>
-            <button onClick={() => onNavigate?.('classes')}>🗓️ Create Class</button>
+            <button onClick={() => onNavigate?.('users')}><Plus size={16} /> Add New Student</button>
+            <button onClick={() => onNavigate?.('users')}><UserPlus size={16} /> Add New Teacher</button>
+            <button onClick={() => onNavigate?.('courses')}><BookOpen size={16} /> Create Course</button>
+            <button onClick={() => onNavigate?.('classes')}><Video size={16} /> Create Class</button>
           </div>
           <p className="muted small">Pending payments: {d.pendingPay} · Pending admissions: {d.pendingAdm}</p>
         </Card>

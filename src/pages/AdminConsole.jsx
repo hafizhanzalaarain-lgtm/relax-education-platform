@@ -4,6 +4,13 @@ import UsersSection from './admin/UsersSection.jsx';
 import AdminHome from './admin/AdminHome.jsx';
 import AdminTopbar from '../components/AdminTopbar.jsx';
 import Logo from '../components/Logo.jsx';
+import { LayoutDashboard, Users, BookOpen, Video, ClipboardList, Award, FileText, Bell, BarChart3, Settings, CreditCard, Shield, Newspaper, Folder, Radio, GraduationCap, ChevronDown } from '../components/icons.js';
+
+const ICONS = {
+  dashboard: LayoutDashboard, users: Users, courses: BookOpen, classes: Video, assessments: ClipboardList,
+  certificates: Award, cms: FileText, notifications: Bell, analytics: BarChart3, settings: Settings,
+  admissions: GraduationCap, blog: Newspaper, materials: Folder, meetings: Radio, payments: CreditCard, security: Shield,
+};
 import CoursesSection from './admin/CoursesSection.jsx';
 import AssessmentManager from '../components/assessments/AssessmentManager.jsx';
 import MaterialsEditor from '../components/MaterialsEditor.jsx';
@@ -85,12 +92,13 @@ export default function AdminConsole() {
     .sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
   const MORE_FROM = visible.findIndex((s) => s.id === 'admissions');
   const [activeId, setActiveId] = useState('dashboard');
+  const [navOpen, setNavOpen] = useState(false);
   const active = visible.find((s) => s.id === activeId) ?? visible[0];
 
   return (
     <section className="admin-page">
       <div className="admin-shell">
-        <aside className="admin-nav" aria-label="Admin sections">
+        <aside className={`admin-nav ${navOpen ? 'open' : ''}`} aria-label="Admin sections">
           <div className="admin-brand">
             <Logo size={40} />
             <div>
@@ -103,10 +111,10 @@ export default function AdminConsole() {
               {i === MORE_FROM && <div className="admin-nav-group">More</div>}
               <button
                 className={`admin-nav-item ${active.id === s.id ? 'active' : ''}`}
-                onClick={() => setActiveId(s.id)}
+                onClick={() => { setActiveId(s.id); setNavOpen(false); }}
               >
-                <span aria-hidden="true">{s.icon}</span> {s.label}
-                {s.id === 'users' && <span className="admin-chev">⌄</span>}
+                {(() => { const I = ICONS[s.id]; return I ? <I size={18} aria-hidden="true" /> : null; })()} <span>{s.label}</span>
+                {s.id === 'users' && <ChevronDown size={16} className="admin-chev" aria-hidden="true" />}
               </button>
               {s.id === 'users' && active.id === 'users' && (
                 <div className="admin-sub">
@@ -120,7 +128,7 @@ export default function AdminConsole() {
         </aside>
 
         <div className="admin-main">
-          <AdminTopbar onOpenSection={setActiveId} />
+          <AdminTopbar onOpenSection={setActiveId} onToggleNav={() => setNavOpen((v) => !v)} />
           <div className="admin-body">
             <h3 className="section-title">{active.label}</h3>
             {active.render({ isSuper, go: setActiveId })}

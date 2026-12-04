@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase.js';
+import { Menu, Search, Bell, HelpCircle, ChevronDown } from './icons.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
 // Top bar for the admin panel: working search (people and courses), unread bell, and the signed-in user.
-export default function AdminTopbar({ onOpenSection }) {
+export default function AdminTopbar({ onOpenSection, onToggleNav }) {
   const { profile, role, session } = useAuth();
   const [q, setQ] = useState('');
   const [results, setResults] = useState({ people: [], courses: [] });
@@ -34,7 +35,9 @@ export default function AdminTopbar({ onOpenSection }) {
 
   return (
     <div className="admin-topbar">
+      <button className="admin-menu-btn" onClick={() => onToggleNav?.()} aria-label="Open menu"><Menu size={22} /></button>
       <div className="admin-search">
+        <Search size={16} className="admin-search-icon" aria-hidden="true" />
         <input
           type="search"
           placeholder="Search students, teachers, courses…"
@@ -60,16 +63,16 @@ export default function AdminTopbar({ onOpenSection }) {
       </div>
       <div className="admin-topbar-right">
         <button className="admin-bell" onClick={() => onOpenSection?.('notifications')} aria-label={`Notifications, ${unread} unread`}>
-          🔔{unread > 0 && <span className="admin-bell-dot">{unread}</span>}
+          <Bell size={20} />{unread > 0 && <span className="admin-bell-dot">{unread}</span>}
         </button>
-        <button className="admin-bell" aria-label="Help">❔</button>
+        <button className="admin-bell" aria-label="Help"><HelpCircle size={20} /></button>
         <div className="admin-user">
           <span className="admin-avatar" aria-hidden="true">{(profile?.full_name || 'A').charAt(0).toUpperCase()}</span>
           <span>
             <b>{profile?.full_name || 'Admin'}</b>
             <small>{role === 'super_admin' ? 'Super Admin' : 'Admin'}</small>
           </span>
-          <span className="admin-chev">▾</span>
+          <ChevronDown size={16} className="admin-chev" aria-hidden="true" />
         </div>
       </div>
     </div>
