@@ -27,6 +27,7 @@ import SettingsSection from './admin/SettingsSection.jsx';
 import MeetingServersSection from './admin/MeetingServersSection.jsx';
 import PaymentsSection from './admin/PaymentsSection.jsx';
 import NotificationsSection from './admin/NotificationsSection.jsx';
+import Messages from './Messages.jsx';
 
 // Each control lives in its own section. superOnly sections are hidden from Admins.
 const SECTIONS = [
@@ -81,6 +82,7 @@ const SECTIONS = [
     id: 'security', label: 'Security & Audit', icon: '🔐', superOnly: true,
     render: () => <AuditSection />,
   },
+  { id: 'messages', label: 'Messages', icon: '💬', superOnly: false, render: () => <Messages /> },
   { id: 'settings', label: 'Teacher Panel, Modules & Branding', icon: '⚙️', superOnly: true, render: () => <SettingsSection /> },
 ];
 
@@ -88,7 +90,7 @@ export default function AdminConsole() {
   const { role } = useAuth();
   const isSuper = role === 'super_admin';
   // Order matches the approved design; extra modules follow under "More".
-  const ORDER = ['dashboard', 'users', 'courses', 'classes', 'assessments', 'certificates', 'cms', 'notifications', 'analytics', 'settings', 'admissions', 'blog', 'materials', 'meetings', 'payments', 'security'];
+  const ORDER = ['dashboard', 'users', 'courses', 'classes', 'assessments', 'certificates', 'cms', 'notifications', 'messages', 'analytics', 'settings', 'admissions', 'blog', 'materials', 'meetings', 'payments', 'security'];
   const visible = SECTIONS
     .filter((s) => !s.superOnly || isSuper)
     .sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));

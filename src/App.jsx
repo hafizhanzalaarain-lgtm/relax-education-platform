@@ -14,7 +14,7 @@ import TestTake from './pages/TestTake.jsx';
 import LiveClass from './pages/LiveClass.jsx';
 import Verify from './pages/Verify.jsx';
 import Certificate from './pages/Certificate.jsx';
-import Messages from './pages/Messages.jsx';
+import Messages, { MessagesRedirect } from './pages/Messages.jsx';
 import Vocabulary from './pages/Vocabulary.jsx';
 import Speaking from './pages/Speaking.jsx';
 import Blog from './pages/Blog.jsx';
@@ -25,6 +25,7 @@ import StudentPanel from './pages/student/StudentPanel.jsx';
 import StudentHome from './pages/student/StudentHome.jsx';
 import StudentCertificates from './pages/student/StudentCertificates.jsx';
 import StudentClasses from './pages/student/StudentClasses.jsx';
+import TeacherClasses from './pages/teacher/TeacherClasses.jsx';
 import StudentTests from './pages/student/StudentTests.jsx';
 import NotificationsPage from './pages/NotificationsPage.jsx';
 
@@ -53,7 +54,7 @@ export default function App() {
           <Route path="/live/:classId" element={<Protected><LiveClass /></Protected>} />
           <Route path="/verify/:serial" element={<Verify />} />
           <Route path="/certificate/:serial" element={<Certificate />} />
-          <Route path="/messages" element={<Protected><Messages /></Protected>} />
+          <Route path="/messages" element={<Protected><MessagesRedirect /></Protected>} />
           <Route path="/vocabulary" element={<Protected><Vocabulary /></Protected>} />
           <Route path="/speaking" element={<Protected><Speaking /></Protected>} />
           <Route path="/blog" element={<Blog />} />
@@ -61,6 +62,7 @@ export default function App() {
           <Route path="/teacher" element={<Protected roles={['teacher', 'admin', 'super_admin']}><TeacherPanel /></Protected>}>
             <Route index element={<TeacherHome />} />
             <Route path="classroom" element={<Teacher />} />
+            <Route path="classes" element={<TeacherClasses />} />
             <Route path="vocabulary" element={<Vocabulary />} />
             <Route path="messages" element={<Messages />} />
             <Route path="notifications" element={<NotificationsPage />} />

@@ -24,7 +24,6 @@ export default function Navbar() {
         <NavLink to="/courses">Courses</NavLink>
         <NavLink to="/admission">Admission</NavLink>
         {session && <NavLink to="/dashboard">My Dashboard</NavLink>}
-        {session && <NavLink to="/messages">Messages</NavLink>}
         {session && <NavLink to="/vocabulary">Vocabulary</NavLink>}
         {session && <NavLink to="/speaking">Speaking</NavLink>}
         <NavLink to="/blog">Blog</NavLink>
