@@ -14,6 +14,14 @@ on conflict (id) do update set
   file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;
 
+-- Safe to run more than once: remove these policies first if an earlier run created them.
+drop policy if exists "materials read enrolled or staff" on storage.objects;
+drop policy if exists "materials staff upload" on storage.objects;
+drop policy if exists "materials staff delete" on storage.objects;
+drop policy if exists "submissions read own or staff" on storage.objects;
+drop policy if exists "submissions student upload own" on storage.objects;
+drop policy if exists "submissions student replace own" on storage.objects;
+
 -- Materials: path is "<course_id>/<file>".
 create policy "materials read enrolled or staff" on storage.objects for select
   using (
