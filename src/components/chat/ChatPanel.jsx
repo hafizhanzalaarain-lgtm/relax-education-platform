@@ -21,12 +21,14 @@ export default function ChatPanel() {
   const [unread, setUnread] = useState({});
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
+  const [myUsername, setMyUsername] = useState('');
+  const [handle, setHandle] = useState('');
   const fileRef = useRef(null);
   const endRef = useRef(null);
 
   const other = contacts.find((c) => c.id === otherId);
   const filtered = useMemo(
-    () => contacts.filter((c) => (c.full_name || '').toLowerCase().includes(search.trim().toLowerCase())),
+    () => contacts.filter((c) => ((c.full_name || '') + ' ' + (c.username || '')).toLowerCase().includes(search.trim().toLowerCase())),
     [contacts, search],
   );
 
@@ -60,6 +62,36 @@ export default function ChatPanel() {
   }
 
   useEffect(() => { loadContacts(); loadUnread(); }, [me]);
+
+  useEffect(() => {
+    if (!me) return;
+    supabase.from('profiles').select('username').eq('id', me).maybeSingle().then(({ data }) => setMyUsername(data?.username || ''));
+  }, [me]);
+
+  // Add a person by @username. Phone numbers are never shown or used here.
+  async function addByUsername(e) {
+    e.preventDefault();
+    const name = handle.trim().replace(/^@/, '');
+    if (!name) return;
+    const { data: found, error: findErr } = await supabase.rpc('find_user', { p_username: name });
+    if (findErr) return setNotice(findErr.message);
+    const person = found?.[0];
+    if (!person) return setNotice(`No active user with username @${name}.`);
+    const { error } = await supabase.rpc('add_contact', { p_username: name });
+    if (error) return setNotice(error.message);
+    setHandle('');
+    setNotice('');
+    await loadContacts();
+    setOtherId(person.id);
+  }
+
+  async function saveUsername(e) {
+    e.preventDefault();
+    const { data, error } = await supabase.rpc('set_my_username', { p_username: myUsername.trim() });
+    if (error) return setNotice(error.message);
+    setMyUsername(data);
+    setNotice('Username saved.');
+  }
 
   useEffect(() => {
     loadThread();
@@ -118,7 +150,23 @@ export default function ChatPanel() {
   return (
     <div className="chat-wrap card2">
       <aside className="chat-contacts">
-        <input className="chat-search" placeholder="Search people" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <form className="chat-handle" onSubmit={saveUsername}>
+          <small className="muted">My username</small>
+          <div className="chat-handle-row">
+            <span>@</span>
+            <input value={myUsername} onChange={(e) => setMyUsername(e.target.value.toLowerCase())} maxLength={30} placeholder="your_name" />
+            <button className="btn btn-ghost btn-sm">Save</button>
+          </div>
+        </form>
+        <form className="chat-handle" onSubmit={addByUsername}>
+          <small className="muted">Add a contact by @username</small>
+          <div className="chat-handle-row">
+            <span>@</span>
+            <input value={handle} onChange={(e) => setHandle(e.target.value)} maxLength={31} placeholder="username" />
+            <button className="btn btn-primary btn-sm">Add</button>
+          </div>
+        </form>
+        <input className="chat-search" placeholder="Search contacts" value={search} onChange={(e) => setSearch(e.target.value)} />
         <ul className="chat-list">
           {filtered.map((c) => (
             <li key={c.id}>
@@ -126,13 +174,13 @@ export default function ChatPanel() {
                 <span className="chat-avatar">{(c.full_name || '?').slice(0, 1).toUpperCase()}</span>
                 <span className="chat-contact-text">
                   <strong>{c.full_name || 'Member'}</strong>
-                  <small className="muted">{ROLE_LABEL[c.role] || c.role}</small>
+                  <small className="muted">@{c.username} · {ROLE_LABEL[c.role] || c.role}</small>
                 </span>
                 {unread[c.id] ? <span className="chat-badge">{unread[c.id]}</span> : null}
               </button>
             </li>
           ))}
-          {!filtered.length && <li className="muted small" style={{ padding: 12 }}>No one you can message yet.</li>}
+          {!filtered.length && <li className="muted small" style={{ padding: 12 }}>No contacts yet. Add someone by @username above.</li>}
         </ul>
       </aside>
 
@@ -140,7 +188,7 @@ export default function ChatPanel() {
         <header className="chat-head">
           <div>
             <strong>{other ? other.full_name || 'Member' : 'Choose a person'}</strong>
-            {other && <div className="muted small">{ROLE_LABEL[other.role] || other.role}</div>}
+            {other && <div className="muted small">@{other.username} · {ROLE_LABEL[other.role] || other.role}</div>}
           </div>
           {other && (
             <button className="btn btn-ghost btn-sm" onClick={startCall} disabled={busy} title="Start a voice or video call">

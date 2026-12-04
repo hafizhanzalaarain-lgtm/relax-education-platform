@@ -677,3 +677,9 @@ body, .panel-shell, .panel-main, .admin-page { font-family: 'Inter', system-ui, 
   .hero-3d { min-height: auto; }
   .form-row { grid-template-columns: 1fr; }
 }
+
+/* Chat: usernames and add-by-@username */
+.chat-handle { padding: 10px 12px 0; display: flex; flex-direction: column; gap: 4px; }
+.chat-handle-row { display: flex; align-items: center; gap: 6px; }
+.chat-handle-row input { flex: 1; min-width: 0; }
+.chat-search { margin: 10px 12px; }
