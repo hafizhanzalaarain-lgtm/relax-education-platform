@@ -23,6 +23,7 @@ export default function Navbar() {
         <NavLink to="/courses">Courses</NavLink>
         <NavLink to="/admission">Admission</NavLink>
         {session && <NavLink to="/dashboard">My Dashboard</NavLink>}
+        {(role === 'super_admin' || role === 'admin') && <NavLink to="/admin">Admin Panel</NavLink>}
         {(role === 'teacher' || role === 'admin') && <NavLink to="/teacher">Teacher Panel</NavLink>}
         {session ? (
           <button className="btn btn-ghost btn-sm" onClick={handleSignOut}>Sign Out</button>

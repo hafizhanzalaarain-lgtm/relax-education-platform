@@ -231,6 +231,25 @@ body::before {
 .auth-card .btn-block { width: 100%; padding: 15px; font-size: 16px; }
 .auth-foot { text-align: center; color: var(--muted); font-size: 14px; margin: 0; }
 
+/* ===== Admin panel ===== */
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.tab { padding: 11px 20px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font: inherit; font-weight: 700; color: var(--ink-2); cursor: pointer; transition: all .25s ease; }
+.tab:hover { transform: translateY(-2px); border-color: var(--indigo); }
+.tab.active { background: linear-gradient(135deg, var(--indigo), var(--violet)); color: #fff; border-color: transparent; box-shadow: 0 12px 22px -12px rgba(59, 47, 214, .8); }
+.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.toolbar input { padding: 12px 16px; border-radius: 14px; border: 1.5px solid #d9dcef; font: inherit; min-width: 260px; }
+.table-wrap { overflow-x: auto; border-radius: 16px; border: 1px solid var(--line); background: #fff; }
+.table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.table th, .table td { text-align: left; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.table th { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); background: #fafbff; }
+.table tr:hover td { background: #f6f7ff; }
+.table select { padding: 8px 10px; border-radius: 10px; border: 1.5px solid #d9dcef; font: inherit; }
+.row-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.check { flex-direction: row !important; align-items: center; gap: 10px !important; }
+.toggle-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px; border-radius: 16px; background: #fafbff; border: 1px solid var(--line); }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+
 /* ===== Credit badge ===== */
 .credit { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 16px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-size: 13px; font-weight: 700; color: var(--ink-2); box-shadow: 0 10px 20px -14px rgba(30, 27, 90, .5); }
 .credit .spark { color: var(--violet); animation: glowPulse 2s ease-in-out infinite; }
