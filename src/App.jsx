@@ -25,6 +25,7 @@ import StudentPanel from './pages/student/StudentPanel.jsx';
 import StudentHome from './pages/student/StudentHome.jsx';
 import StudentCertificates from './pages/student/StudentCertificates.jsx';
 import StudentClasses from './pages/student/StudentClasses.jsx';
+import StudentTests from './pages/student/StudentTests.jsx';
 import NotificationsPage from './pages/NotificationsPage.jsx';
 
 // Admin, Teacher and Student panels have their own sidebar, so the public site navbar and footer are hidden there.
@@ -69,6 +70,7 @@ export default function App() {
             <Route path="courses" element={<Courses />} />
             <Route path="certificates" element={<StudentCertificates />} />
             <Route path="classes" element={<StudentClasses />} />
+            <Route path="tests" element={<StudentTests />} />
             <Route path="vocabulary" element={<Vocabulary />} />
             <Route path="speaking" element={<Speaking />} />
             <Route path="messages" element={<Messages />} />

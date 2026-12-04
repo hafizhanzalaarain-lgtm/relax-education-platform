@@ -3,9 +3,9 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { supabase } from '../lib/supabase.js';
 import Logo from './Logo.jsx';
-import { LayoutDashboard, Video, BookOpen, Award, Layers, Mic, Mail, Bell } from './icons.js';
+import { LayoutDashboard, Video, BookOpen, Award, Layers, Mic, Mail, Bell, FileQuestion } from './icons.js';
 
-const ICON_FOR = { '': LayoutDashboard, classroom: Video, courses: BookOpen, certificates: Award, vocabulary: Layers, speaking: Mic, messages: Mail, notifications: Bell };
+const ICON_FOR = { '': LayoutDashboard, classroom: Video, courses: BookOpen, tests: FileQuestion, certificates: Award, vocabulary: Layers, speaking: Mic, messages: Mail, notifications: Bell };
 
 // One shared sidebar for every logged-in panel (Student, Teacher, Admin).
 // Each panel passes its own menu; Messages and Notifications appear in every panel with live unread counts.
