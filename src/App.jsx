@@ -31,6 +31,7 @@ import StudentMaterials from './pages/student/StudentMaterials.jsx';
 import StudentAssignments from './pages/student/StudentAssignments.jsx';
 import StudentProfile from './pages/student/StudentProfile.jsx';
 import TeacherAssignments from './pages/teacher/TeacherAssignments.jsx';
+import AssessmentManager from './components/assessments/AssessmentManager.jsx';
 import MaterialsEditor from './components/MaterialsEditor.jsx';
 import NotificationsPage from './pages/NotificationsPage.jsx';
 
@@ -68,6 +69,7 @@ export default function App() {
             <Route path="classes" element={<TeacherClasses />} />
             <Route path="materials" element={<MaterialsEditor mode="teacher" />} />
             <Route path="assignments" element={<TeacherAssignments />} />
+            <Route path="tests" element={<AssessmentManager />} />
             <Route path="messages" element={<Messages />} />
             <Route path="notifications" element={<NotificationsPage />} />
           </Route>

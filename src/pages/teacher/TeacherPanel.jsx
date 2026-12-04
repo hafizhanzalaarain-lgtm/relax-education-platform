@@ -6,6 +6,7 @@ export const TEACHER_MENU = [
   { to: 'classes', label: 'My classes', icon: '🗓️' },
   { to: 'materials', label: 'Materials', icon: '📁' },
   { to: 'assignments', label: 'Assignments', icon: '📋' },
+  { to: 'tests', label: 'Tests and grading', icon: '📝' },
   { to: 'classroom', label: 'Teaching tools', icon: '🎥' },
 ];
 
