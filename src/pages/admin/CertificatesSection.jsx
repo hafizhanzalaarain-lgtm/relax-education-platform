@@ -7,12 +7,18 @@ export default function CertificatesSection() {
   const [courseId, setCourseId] = useState('');
   const [students, setStudents] = useState([]);
   const [issued, setIssued] = useState([]);
+  const [templates, setTemplates] = useState([]);
+  const [templateId, setTemplateId] = useState('');
   const [notice, setNotice] = useState('');
 
   useEffect(() => {
     supabase.from('courses').select('id, title').order('title').then(({ data }) => {
       setCourses(data ?? []);
       if (data?.length) setCourseId(data[0].id);
+    });
+    supabase.from('certificate_templates').select('id, name, design').order('name').then(({ data }) => {
+      setTemplates(data ?? []);
+      if (data?.length) setTemplateId(data[0].id);
     });
   }, []);
 
@@ -29,7 +35,7 @@ export default function CertificatesSection() {
   useEffect(() => { load(); }, [courseId]);
 
   async function issue(studentId) {
-    const { data, error } = await supabase.rpc('issue_certificate', { p_course_id: courseId, p_student_id: studentId, p_template_id: null });
+    const { data, error } = await supabase.rpc('issue_certificate', { p_course_id: courseId, p_student_id: studentId, p_template_id: templateId || null });
     setNotice(error ? error.message : `Certificate issued. Serial: ${data}`);
     load();
   }
@@ -38,10 +44,15 @@ export default function CertificatesSection() {
 
   return (
     <div className="section-stack">
-      <div className="card form-card">
+      <div className="card form-card" style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
         <label>Course
           <select value={courseId} onChange={(e) => setCourseId(e.target.value)}>
             {courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
+          </select>
+        </label>
+        <label>Certificate design
+          <select value={templateId} onChange={(e) => setTemplateId(e.target.value)}>
+            {templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>
         </label>
       </div>

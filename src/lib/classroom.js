@@ -1,8 +1,8 @@
 import { supabase } from './supabase.js';
 
-// In-house classroom: browser-to-browser WebRTC (mesh) with Supabase Realtime for signaling.
-// No third-party meeting service. STUN helps peers find each other; a TURN server (coturn)
-// is needed for users behind strict firewalls and is planned for Phase 2b.
+// In-house classroom: browser-to-browser WebRTC (mesh) with Supabase Realtime for signaling,
+// chat, whiteboard, document/slide sharing and room state. No third-party meeting service.
+// STUN helps peers find each other; a TURN server (coturn) is needed behind strict firewalls (Phase 2b).
 const ICE_SERVERS = {
   iceServers: (import.meta.env.VITE_STUN_URLS ?? 'stun:stun.l.google.com:19302')
     .split(',')
@@ -10,16 +10,22 @@ const ICE_SERVERS = {
 };
 
 export class Classroom {
-  constructor({ roomId, name, onUpdate, onChat }) {
+  constructor({ roomId, name, onUpdate, onChat, onBoard, onShare }) {
     this.roomId = roomId;
     this.name = name || 'Participant';
     this.id = crypto.randomUUID();
     this.joinedAt = Date.now();
-    this.onUpdate = onUpdate; // called with the participant list
-    this.onChat = onChat;     // called with the chat messages
-    this.peers = new Map();   // id -> { name, joinedAt, pc, stream, pending: [] }
+    this.onUpdate = onUpdate;   // { local, remote, count }
+    this.onChat = onChat;       // chat messages
+    this.onBoard = onBoard;     // whiteboard strokes
+    this.onShare = onShare;     // shared document { path, title, page }
+    this.peers = new Map();     // id -> { name, joinedAt, pc, stream, pending, state }
     this.messages = [];
-    this.local = null;
+    this.strokes = [];
+    this.share = null;
+    this.local = null;          // camera + mic stream
+    this.screenTrack = null;
+    this.state = { mic: true, cam: true, hand: false, screen: false };
     this.channel = null;
   }
 
@@ -27,14 +33,17 @@ export class Classroom {
     try {
       this.local = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
     } catch {
-      // No camera available or permission refused: join with audio only.
       this.local = await navigator.mediaDevices.getUserMedia({ audio: true });
+      this.state.cam = false;
     }
 
     this.channel = supabase.channel(`classroom:${this.roomId}`, { config: { broadcast: { self: false } } });
     this.channel
       .on('broadcast', { event: 'signal' }, ({ payload }) => this.handleSignal(payload))
-      .on('broadcast', { event: 'chat' }, ({ payload }) => this.pushChat(payload));
+      .on('broadcast', { event: 'chat' }, ({ payload }) => this.pushChat(payload))
+      .on('broadcast', { event: 'state' }, ({ payload }) => this.handleState(payload))
+      .on('broadcast', { event: 'board' }, ({ payload }) => this.handleBoard(payload))
+      .on('broadcast', { event: 'share' }, ({ payload }) => this.handleShare(payload));
 
     await new Promise((resolve, reject) => {
       this.channel.subscribe((status) => {
@@ -43,7 +52,7 @@ export class Classroom {
       });
     });
 
-    this.sendSignal({ kind: 'hello', name: this.name, joinedAt: this.joinedAt });
+    this.sendSignal({ kind: 'hello', name: this.name, joinedAt: this.joinedAt, state: this.state });
     this.emit();
   }
 
@@ -55,35 +64,61 @@ export class Classroom {
     if (!msg || msg.from === this.id) return;
 
     if (msg.kind === 'hello') {
-      if (!this.peers.has(msg.from)) {
-        this.peers.set(msg.from, { name: msg.name, joinedAt: msg.joinedAt, pc: null, stream: null, pending: [] });
-      }
-      // Rule so each pair connects only once: the newer participant makes the offer.
-      if (msg.joinedAt > this.joinedAt) this.connect(msg.from);
+      const existing = this.peers.get(msg.from) ?? { pc: null, stream: null, pending: [] };
+      Object.assign(existing, { name: msg.name, joinedAt: msg.joinedAt, state: msg.state ?? {} });
+      this.peers.set(msg.from, existing);
+      // Each pair connects once: the newer participant makes the offer.
+      if (msg.joinedAt > this.joinedAt && !existing.pc) this.connect(msg.from);
       this.emit();
       return;
     }
 
     if (msg.to !== this.id) return;
-
     if (msg.kind === 'offer') this.answer(msg.from, msg.name, msg.data);
     if (msg.kind === 'answer') this.completeAnswer(msg.from, msg.data);
     if (msg.kind === 'ice') this.addIce(msg.from, msg.data);
     if (msg.kind === 'bye') this.removePeer(msg.from);
   }
 
+  handleState({ from, state }) {
+    const peer = this.peers.get(from);
+    if (!peer) return;
+    peer.state = state;
+    this.emit();
+  }
+
+  handleBoard(msg) {
+    if (msg.type === 'clear') this.strokes = [];
+    else if (msg.type === 'stroke') this.strokes = [...this.strokes, msg.stroke].slice(-5000);
+    this.onBoard?.(this.strokes);
+  }
+
+  handleShare(msg) {
+    if (msg.type === 'stop') this.share = null;
+    else this.share = { path: msg.path, title: msg.title, page: msg.page ?? 1 };
+    this.onShare?.(this.share);
+  }
+
+  // The video track this person sends: the screen while sharing, otherwise the camera.
+  outgoingVideo() {
+    return this.screenTrack ?? this.local?.getVideoTracks()[0] ?? null;
+  }
+
   createPeerConnection(id) {
-    const peer = this.peers.get(id) ?? { name: 'Participant', joinedAt: 0, pending: [] };
+    const peer = this.peers.get(id) ?? { name: 'Participant', joinedAt: 0, pending: [], state: {} };
     this.peers.set(id, peer);
     const pc = new RTCPeerConnection(ICE_SERVERS);
     peer.pc = pc;
-    this.local.getTracks().forEach((track) => pc.addTrack(track, this.local));
+
+    this.local?.getAudioTracks().forEach((t) => pc.addTrack(t, this.local));
+    const video = this.outgoingVideo();
+    if (video) pc.addTrack(video, new MediaStream([video]));
 
     pc.onicecandidate = (e) => {
       if (e.candidate) this.sendSignal({ kind: 'ice', to: id, data: e.candidate.toJSON() });
     };
     pc.ontrack = (e) => {
-      peer.stream = e.streams[0];
+      peer.stream = e.streams[0] ?? new MediaStream([e.track]);
       this.emit();
     };
     pc.onconnectionstatechange = () => {
@@ -100,12 +135,10 @@ export class Classroom {
   }
 
   async answer(id, name, offer) {
-    if (!this.peers.get(id)?.pc) {
-      const peer = this.peers.get(id) ?? { joinedAt: 0, pending: [] };
-      peer.name = name || peer.name || 'Participant';
-      this.peers.set(id, peer);
-    }
-    const pc = this.peers.get(id).pc ?? this.createPeerConnection(id);
+    const peer = this.peers.get(id) ?? { joinedAt: 0, pending: [], state: {} };
+    peer.name = name || peer.name || 'Participant';
+    this.peers.set(id, peer);
+    const pc = peer.pc ?? this.createPeerConnection(id);
     await pc.setRemoteDescription(offer);
     await this.flushIce(id);
     const answer = await pc.createAnswer();
@@ -144,6 +177,93 @@ export class Classroom {
     this.emit();
   }
 
+  broadcastState() {
+    this.channel?.send({ type: 'broadcast', event: 'state', payload: { from: this.id, state: this.state } });
+    this.emit();
+  }
+
+  toggleMic() {
+    const track = this.local?.getAudioTracks()[0];
+    if (track) track.enabled = !track.enabled;
+    this.state.mic = track?.enabled ?? false;
+    this.broadcastState();
+    return this.state.mic;
+  }
+
+  toggleCamera() {
+    const track = this.local?.getVideoTracks()[0];
+    if (track) track.enabled = !track.enabled;
+    this.state.cam = track?.enabled ?? false;
+    this.broadcastState();
+    return this.state.cam;
+  }
+
+  toggleHand() {
+    this.state.hand = !this.state.hand;
+    this.broadcastState();
+    return this.state.hand;
+  }
+
+  // Screen sharing replaces the outgoing video for everyone, then reverts to the camera on stop.
+  async startScreenShare() {
+    const display = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+    this.screenTrack = display.getVideoTracks()[0];
+    this.screenTrack.onended = () => this.stopScreenShare();
+    await this.replaceOutgoingVideo();
+    this.state.screen = true;
+    this.broadcastState();
+  }
+
+  async stopScreenShare() {
+    this.screenTrack?.stop();
+    this.screenTrack = null;
+    await this.replaceOutgoingVideo();
+    this.state.screen = false;
+    this.broadcastState();
+  }
+
+  async replaceOutgoingVideo() {
+    const track = this.outgoingVideo();
+    for (const peer of this.peers.values()) {
+      const sender = peer.pc?.getSenders().find((s) => s.track?.kind === 'video' || !s.track);
+      if (sender) await sender.replaceTrack(track).catch(() => {});
+    }
+    this.emit();
+  }
+
+  // Whiteboard: strokes are normalized (0 to 1) so they draw the same at any size.
+  sendStroke(stroke) {
+    this.strokes = [...this.strokes, stroke].slice(-5000);
+    this.onBoard?.(this.strokes);
+    this.channel?.send({ type: 'broadcast', event: 'board', payload: { type: 'stroke', stroke } });
+  }
+
+  clearBoard() {
+    this.strokes = [];
+    this.onBoard?.(this.strokes);
+    this.channel?.send({ type: 'broadcast', event: 'board', payload: { type: 'clear' } });
+  }
+
+  // Document or slide sharing: viewers open the file from storage themselves.
+  startShare(path, title) {
+    this.share = { path, title, page: 1 };
+    this.channel?.send({ type: 'broadcast', event: 'share', payload: { type: 'start', path, title, page: 1 } });
+    this.onShare?.(this.share);
+  }
+
+  setSharePage(page) {
+    if (!this.share) return;
+    this.share = { ...this.share, page };
+    this.channel?.send({ type: 'broadcast', event: 'share', payload: { type: 'start', ...this.share } });
+    this.onShare?.(this.share);
+  }
+
+  stopShare() {
+    this.share = null;
+    this.channel?.send({ type: 'broadcast', event: 'share', payload: { type: 'stop' } });
+    this.onShare?.(null);
+  }
+
   sendChat(text) {
     const message = { from: this.id, name: this.name, text, at: Date.now() };
     this.channel?.send({ type: 'broadcast', event: 'chat', payload: message });
@@ -155,27 +275,25 @@ export class Classroom {
     this.onChat?.(this.messages);
   }
 
-  toggleMic() {
-    const track = this.local?.getAudioTracks()[0];
-    if (track) track.enabled = !track.enabled;
-    return track?.enabled ?? false;
-  }
-
-  toggleCamera() {
-    const track = this.local?.getVideoTracks()[0];
-    if (track) track.enabled = !track.enabled;
-    return track?.enabled ?? false;
-  }
-
   emit() {
-    const remote = [...this.peers.entries()].map(([id, p]) => ({ id, name: p.name, stream: p.stream }));
-    this.onUpdate?.({ local: this.local, remote });
+    const remote = [...this.peers.entries()].map(([id, p]) => ({
+      id, name: p.name, stream: p.stream, mic: p.state?.mic ?? true, cam: p.state?.cam ?? true,
+      hand: !!p.state?.hand, screen: !!p.state?.screen,
+    }));
+    const video = this.screenTrack ?? this.local?.getVideoTracks()[0];
+    const localStream = this.local ? new MediaStream([...(video ? [video] : []), ...this.local.getAudioTracks()]) : null;
+    this.onUpdate?.({
+      local: { stream: localStream, ...this.state, name: this.name },
+      remote,
+      count: remote.length + 1,
+    });
   }
 
   leave() {
     this.sendSignal({ kind: 'bye' });
     for (const peer of this.peers.values()) peer.pc?.close();
     this.peers.clear();
+    this.screenTrack?.stop();
     this.local?.getTracks().forEach((t) => t.stop());
     this.channel?.unsubscribe();
     this.local = null;
